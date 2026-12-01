@@ -125,12 +125,12 @@
   function updateStops(fuel) {
     const destination = rareAirDestination(fuel);
     const list = byId('planet-stops');
-    list.replaceChildren(...[...rareAirStops, {name: 'Beyond', fuel: null, base: '#ffcf84', champion: true}].map(stop => {
+    list.replaceChildren(...[...rareAirStops, {name: 'Beyond the Solar System', fuel: null, base: '#ffcf84', champion: true}].map(stop => {
       const item = document.createElement('li');
       const dot = document.createElement('span'); dot.className = 'planet-dot'; dot.style.backgroundColor = stop.base;
       const label = document.createElement('strong'); label.textContent = stop.name;
       const note = document.createElement('span'); note.className = 'stop-fuel';
-      note.textContent = stop.champion ? 'Q7 champion' : stop.fuel === null ? '' : stop.fuel === 0 ? 'Launch' : `${stop.fuel} fuel`;
+      note.textContent = stop.champion ? '' : stop.fuel === null ? '' : stop.fuel === 0 ? 'Launch' : `${stop.fuel} fuel`;
       item.className = stop.fuel === null ? 'inner-planet' : fuel >= stop.fuel ? 'reached-stop' : '';
       if ((stop.champion && championFlight) || (!championFlight && stop.name === destination.name)) { item.classList.add('current-stop'); item.setAttribute('aria-current', 'step'); }
       item.append(dot, label, note);
