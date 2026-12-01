@@ -26,7 +26,8 @@ test('route is deterministic with six unique questions and both fuel tiers', () 
 test('classroom authorization, score recomputation and exactly-once save using a fictional roster', () => {
   const tester = 'jordan.example@ofarrellschool.org';
   const props = new Map([['SPREADSHEET_ID', 'mock-sheet'], ['CLASSROOM_MODE', 'test'],
-    ['TEST_EMAIL', tester], ['TICKET_SECRET', 'mock-secret']]);
+    ['TEST_EMAIL', tester], ['TICKET_SECRET', 'mock-secret'],
+    ['TEACHER_EMAILS', 'teacher.example@ofarrellschool.org']]);
   let email = tester;
   const data = {
     Roster: [['School email', 'Student name'], [tester, 'Jordan Example'],
@@ -35,6 +36,7 @@ test('classroom authorization, score recomputation and exactly-once save using a
   };
   const sheet = rows => ({
     getLastRow: () => rows.length,
+    getDataRange: () => ({getDisplayValues: () => rows, getValues: () => rows}),
     appendRow: row => rows.push(row),
     getRange: (row, col, count, width) => ({
       getDisplayValues: () => rows.slice(row - 1, row - 1 + count).map(r => r.slice(col - 1, col - 1 + width)),
@@ -71,4 +73,19 @@ test('classroom authorization, score recomputation and exactly-once save using a
   assert.equal(data.Flights[1][2], tester);
   assert.equal(data.Flights[1][3], 24);
   assert.equal(data.Flights[1][4], true);
+  assert.throws(() => run('getTeacherDisplay()'), /Teacher access required/);
+  const date = run('new Date()');
+  data.Roster.push(['casey.example@ofarrellschool.org', 'Casey Example']);
+  data.Flights.push(['replay', date, tester, 10, false],
+    ['avery-first', date, 'avery.example@ofarrellschool.org', 0, false],
+    ['off-roster', date, 'off-list@ofarrellschool.org', 24, true]);
+  email = 'teacher.example@ofarrellschool.org';
+  const display = () => JSON.parse(run('JSON.stringify(getTeacherDisplay())'));
+  assert.deepEqual(display(), {
+    students: [{name: 'Jordan Example', done: true}, {name: 'Avery Example', done: true},
+      {name: 'Casey Example', done: false}],
+    top: [{name: 'Jordan Example', fuel: 24}, {name: 'Avery Example', fuel: 0}]
+  });
+  props.set('CLASSROOM_MODE', 'test');
+  assert.equal(display().students.length, 1);
 });

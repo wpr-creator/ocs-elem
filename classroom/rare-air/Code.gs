@@ -2,8 +2,12 @@ const RARE_AIR_DOMAIN = '@ofarrellschool.org';
 const ROSTER_HEADERS = ['School email', 'Student name'];
 const FLIGHT_HEADERS = ['Round ID', 'Completed at', 'School email', 'Fuel', 'Reached Pluto'];
 
-function doGet() {
+function doGet(event) {
   try {
+    if (event?.parameter?.view === 'teacher') {
+      requireTeacher_();
+      return HtmlService.createHtmlOutputFromFile('Teacher').setTitle('Rare Air Teacher Display');
+    }
     studentEmail_();
     return HtmlService.createHtmlOutputFromFile('Index').setTitle('Rare Air Classroom');
   } catch (_) {
@@ -111,4 +115,48 @@ function recordFlight(round, responses) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function requireTeacher_() {
+  const email = Session.getActiveUser().getEmail().trim().toLowerCase();
+  const teachers = requiredProperty_('TEACHER_EMAILS').toLowerCase().split(',').map(value => value.trim());
+  if (!email.endsWith(RARE_AIR_DOMAIN) || !teachers.includes(email)) {
+    throw new Error('Teacher access required.');
+  }
+}
+
+function getTeacherDisplay() {
+  requireTeacher_();
+  const mode = requiredProperty_('CLASSROOM_MODE');
+  if (mode !== 'live' && mode !== 'test') throw new Error('Classroom display unavailable.');
+  const testEmail = mode === 'test' ? requiredProperty_('TEST_EMAIL').trim().toLowerCase() : '';
+  const roster = classroomSheet_('Roster', ROSTER_HEADERS).getDataRange().getDisplayValues().slice(1);
+  const flights = classroomSheet_('Flights', FLIGHT_HEADERS).getDataRange().getValues().slice(1);
+  const best = new Map();
+  for (const [, date, address, fuel] of flights) {
+    if (typeof address !== 'string' || !Number.isInteger(fuel) || fuel < 0 ||
+      fuel > RARE_AIR_TURNS * 4 || !(date instanceof Date) || !Number.isFinite(date.getTime())) continue;
+    const email = address.trim().toLowerCase();
+    const time = date.getTime();
+    const previous = best.get(email);
+    if (!previous || fuel > previous.fuel || (fuel === previous.fuel && time < previous.time)) {
+      best.set(email, {fuel, time});
+    }
+  }
+  const seen = new Set();
+  const students = [];
+  for (const [address, name] of roster) {
+    const email = address.trim().toLowerCase();
+    if (!email.endsWith(RARE_AIR_DOMAIN) || !name.trim() || seen.has(email) ||
+      (mode === 'test' && email !== testEmail)) continue;
+    seen.add(email);
+    students.push({name: name.trim(), score: best.get(email) || null});
+  }
+  const top = students.filter(student => student.score).sort((a, b) =>
+    b.score.fuel - a.score.fuel || a.score.time - b.score.time || a.name.localeCompare(b.name)
+  ).slice(0, 3);
+  return {
+    students: students.map(({name, score}) => ({name, done: Boolean(score)})),
+    top: top.map(({name, score}) => ({name, fuel: score.fuel}))
+  };
 }

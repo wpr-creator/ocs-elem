@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rare Air Teacher Display</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui,sans-serif; background: #0d132b; color: #f8f4ff; }
+  * { box-sizing: border-box; }
+  body { max-width: 1100px; margin: auto; padding: clamp(14px, 4vw, 34px); }
+  header, .controls { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+  header { margin-bottom: 1rem; }
+  h1, h2 { margin: 0; }
+  h2 { margin-bottom: .6rem; }
+  p { color: #d1d7f1; }
+  button { min-height: 44px; padding: .5rem .8rem; border: 1px solid #8494c0; border-radius: .6rem; background: #263760; color: white; font: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid #ffcf84; outline-offset: 3px; }
+  section { margin-top: 1rem; }
+  ol, ul { margin: 0; }
+  #podium { display: flex; flex-wrap: wrap; gap: .6rem 2.75rem; border: 1px solid #57688f; padding: .85rem 1rem .85rem 2.5rem; border-radius: .75rem; }
+  #rockets { padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 132px), 1fr)); gap: .6rem; }
+  .student { text-align: center; padding: .55rem .4rem; border: 1px solid #53658f; border-radius: .75rem; background: #192345; overflow-wrap: anywhere; }
+  .student.done { background: #173b43; border-color: #93e8ce; }
+  canvas { display: block; margin: 0 auto .2rem; width: 44px; height: 52px; image-rendering: pixelated; }
+  .state { display: block; font-size: .9rem; color: #d1d7f1; }
+  .done .state { color: #abf8dd; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rare Air · Classroom Flights</h1>
+  <div class="controls">
+    <button id="refresh" type="button">Refresh</button>
+    <button id="toggle" type="button" aria-expanded="false" aria-controls="leaders">Show top 3</button>
+  </div>
+</header>
+<p id="status" role="status">Loading classroom flights…</p>
+<section id="leaders" hidden aria-labelledby="top-title">
+  <h2 id="top-title">Top 3 by best flight</h2>
+  <ol id="podium"></ol>
+</section>
+<section aria-labelledby="roster-title">
+  <h2 id="roster-title">Class rockets</h2>
+  <ul id="rockets"></ul>
+</section>
+<script>
+  const byId = id => document.getElementById(id);
+  const rockets = byId('rockets');
+  const podium = byId('podium');
+  const status = byId('status');
+  const toggle = byId('toggle');
+  const refresh = byId('refresh');
+
+  function rocket(done) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 11;
+    canvas.height = 13;
+    canvas.setAttribute('aria-hidden', 'true');
+    const ctx = canvas.getContext('2d');
+    const sprite = ['.....W.....','....WWW....','....WWW....','...WWWWW...',
+      '...WWWWW...','...WWBWW...','...WWWWW...','..RWWWWWR..','..RRWWWRR..',
+      '..RRWWWRR..','....FFF....','.....F.....','.....F.....'];
+    const palette = done ? {W:'#f8fbef', B:'#72d9ff', R:'#8cf7c9', F:'#ffcc72'} :
+      {W:'#9daac6', B:'#38486c', R:'#6f809e', F:'#192345'};
+    sprite.forEach((row, y) => [...row].forEach((pixel, x) => {
+      if (pixel === '.') return;
+      ctx.fillStyle = palette[pixel];
+      ctx.fillRect(x, y, 1, 1);
+    }));
+    return canvas;
+  }
+
+  function render({students, top}) {
+    rockets.replaceChildren(...students.map(({name, done}) => {
+      const item = document.createElement('li');
+      const label = document.createElement('strong');
+      const state = document.createElement('span');
+      item.className = done ? 'student done' : 'student';
+      label.textContent = name;
+      state.className = 'state';
+      state.textContent = done ? 'Complete' : 'Waiting';
+      item.append(rocket(done), label, state);
+      return item;
+    }));
+    podium.replaceChildren(...top.map(({name, fuel}) => {
+      const item = document.createElement('li');
+      item.textContent = `${name} · ${fuel} fuel`;
+      return item;
+    }));
+    if (!top.length) {
+      const item = document.createElement('li');
+      item.textContent = 'No completed flights yet';
+      podium.append(item);
+    }
+    status.textContent = `${students.filter(student => student.done).length} of ${students.length} complete`;
+  }
+
+  let loading = false;
+  function load() {
+    if (loading || !globalThis.google?.script?.run) return;
+    loading = refresh.disabled = true;
+    google.script.run.withSuccessHandler(display => {
+      loading = refresh.disabled = false;
+      render(display);
+    }).withFailureHandler(() => {
+      loading = refresh.disabled = false;
+      rockets.replaceChildren();
+      podium.replaceChildren();
+      status.textContent = 'The classroom display is unavailable. Check your school sign-in or try Refresh.';
+    }).getTeacherDisplay();
+  }
+  toggle.addEventListener('click', () => {
+    const leaders = byId('leaders');
+    leaders.hidden = !leaders.hidden;
+    toggle.setAttribute('aria-expanded', String(!leaders.hidden));
+    toggle.textContent = leaders.hidden ? 'Show top 3' : 'Hide top 3';
+  });
+  refresh.addEventListener('click', load);
+  setInterval(() => { if (!document.hidden) load(); }, 15000);
+  load();
+</script>
+</body>
+</html>

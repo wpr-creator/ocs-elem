@@ -25,7 +25,7 @@ const html = read('index.html')
 fs.mkdirSync(destination, {recursive: true});
 fs.writeFileSync(path.join(destination, 'Index.html'), html);
 fs.writeFileSync(path.join(destination, 'RareAirRules.gs'), scripts.slice(0, 2).map(read).join('\n'));
-for (const name of ['Code.gs', 'appsscript.json']) {
+for (const name of ['Code.gs', 'Teacher.html', 'appsscript.json']) {
   fs.copyFileSync(path.join(__dirname, name), path.join(destination, name));
 }
 fs.copyFileSync(path.join(game, '../fonts/manrope-OFL.txt'), path.join(destination, 'manrope-OFL.txt'));
