@@ -6,11 +6,24 @@ const rareAirAliases = {
   racquet: 'racket', ladybird: 'ladybug', lightningbug: 'firefly',
   tennisshoes: 'sneakers', trainers: 'sneakers', parasol: 'umbrella',
   'surf board': 'surfboard', 'sun screen': 'sunscreen', coloringpencil: 'colored pencil',
-  colouringpencil: 'colored pencil', tv: 'television'
+  colouringpencil: 'colored pencil', tv: 'television',
+  'e book': 'ebook', cellphone: 'phone', 'cell phone': 'phone', 'mobile phone': 'phone',
+  'ice cream': 'ice cream', 'flip flop': 'flip flops', 'sea lion': 'sea lion',
+  bunnies: 'rabbit', bunny: 'rabbit', 'guinea pigs': 'guinea pig',
+  'colouring pencil': 'colored pencil', 'colour pencil': 'colored pencil',
+  'color pencil': 'colored pencil', 'colouring book': 'coloring book',
+  grey: 'gray', 'polar bear': 'polar bear', 'fire truck': 'fire engine',
+  'garbage truck': 'trash truck', 'rubbish bin': 'trash can', 'trash bin': 'trash can',
+  'dust bin': 'trash can', 'bin': 'trash can', 'jogging': 'running',
+  'soccer football': 'soccer', 'soda pop': 'soda', 'pop': 'soda',
+  'hot cocoa': 'hot chocolate', 'cocoa': 'hot chocolate', 'doughnut': 'donut',
+  'doughnuts': 'donut', 'french fries': 'fries', 'french fry': 'fries',
+  'candy floss': 'cotton candy', 'plushie': 'stuffed animal', 'stuffie': 'stuffed animal',
+  'teddy': 'teddy bear', 'dinosaur toy': 'toy dinosaur'
 };
 
 function rareAirKey(text) {
-  return text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  return String(text).toLowerCase().trim().replace(/^(?:(?:a|an|the|my|some)\s+)+/, '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .replace(/[^a-z]/g, '');
 }
 
@@ -21,7 +34,9 @@ const rareAirPlurals = {
   mice: 'mouse', geese: 'goose', ponies: 'pony', wolves: 'wolf', flies: 'fly',
   blueberries: 'blueberry', blackberries: 'blackberry', raspberries: 'raspberry',
   strawberries: 'strawberry', tomatoes: 'tomato', sandwiches: 'sandwich',
-  foxes: 'fox', buses: 'bus', leaves: 'leaf', knives: 'knife'
+  foxes: 'fox', buses: 'bus', leaves: 'leaf', knives: 'knife',
+  feet: 'foot', teeth: 'tooth', children: 'child', people: 'person',
+  shelves: 'shelf', scarves: 'scarf', loaves: 'loaf'
 };
 
 function rareAirForms(key) {
@@ -31,7 +46,9 @@ function rareAirForms(key) {
     const singular = key.slice(0, -1);
     forms.push(rareAirAliasKeys[singular] || singular);
   }
-  return forms;
+  if (key.length > 4 && key.endsWith('ies')) forms.push(key.slice(0, -3) + 'y');
+  if (key.length > 4 && /(?:ches|shes|xes|zes|sses)$/.test(key)) forms.push(key.slice(0, -2));
+  return [...new Set(forms.map(form => rareAirAliasKeys[form] || form))];
 }
 
 function rareAirAnswers(id) {

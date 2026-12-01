@@ -31,7 +31,15 @@
     {name: 'Major Frog', trim: '#64b4de', fur: '#88f3a9', face: '#e4f889',
       pixels: ['........', '.FF.FF..', '.FD.FD..', '.FFFFF..', '.SSSSS..', '..FFF...']},
     {name: 'Cadet Raccoon', trim: '#eda270', fur: '#a6afcb', face: '#eee7e2',
-      pixels: ['.F...F..', '.SFFFS..', '.FDFDF..', '.SDFDS..', '..SSS...', '...D....']}
+      pixels: ['.F...F..', '.SFFFS..', '.FDFDF..', '.SDFDS..', '..SSS...', '...D....']},
+    {name: 'Lieutenant Fox', trim: '#f4b26a', fur: '#e88b4a', face: '#fff0d6',
+      pixels: ['F.....F.', 'FF...FF.', '.FFFFF..', '.FDSDF..', '..SDS...', '...S....']},
+    {name: 'Pilot Penguin', trim: '#8ecbeb', fur: '#26384e', face: '#fff8e8',
+      pixels: ['..FFF...', '.FFFFF..', '.SDSDS..', '.SSSSS..', '.FSSSF..', '..SSS...']},
+    {name: 'Admiral Cat', trim: '#f1a5d5', fur: '#c9a4e5', face: '#ffe9e5',
+      pixels: ['F.....F.', 'FF...FF.', '.FFFFF..', '.FDFDF..', '.SSDSS..', '..SSS...']},
+    {name: 'Scout Axolotl', trim: '#81decf', fur: '#ef9fbc', face: '#ffd4df',
+      pixels: ['F.F.F.F.', '.FFFFF..', 'FSDSDSF.', '.FFFFF..', 'F.SSS.F.', '..FFF...']}
   ];
   let pilot = pilots[0];
 
@@ -259,7 +267,8 @@
     newName();
   } else {
     byId('call-sign-controls').hidden = true;
-    byId('mode').textContent = 'Classroom flight';
+    byId('mode').hidden = true;
+    byId('home').closest('header').hidden = true;
     byId('home').hidden = true;
     byId('practice-note').textContent = 'Your teacher can see your completed flights.';
     if (typeof RARE_AIR_CODE_ACCESS !== 'undefined') {

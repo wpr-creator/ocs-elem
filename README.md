@@ -51,7 +51,7 @@ Run `node --test tests/station-games.test.cjs tests/railway-games.test.cjs` to c
 
 ## Homepage visibility
 
-The homepage currently shows Expectation Station, Career Explorer, and the AVID Organization Spinner. Mission Academy (`dist/2nd/`) and Purple Door (`dist/purpledoor/`) remain in the repository and keep their existing URLs, but are omitted from homepage navigation.
+The homepage currently shows Expectation Station, Career Explorer, Rare Air, and the AVID Organization Spinner. Mission Academy (`dist/2nd/`) and Purple Door (`dist/purpledoor/`) remain in the repository and keep their existing URLs, but are omitted from homepage navigation.
 
 ## Activity refinement audit
 
@@ -59,4 +59,4 @@ See [AUDIT.md](AUDIT.md) for scoring, interaction, and verification details. Stu
 
 ## Rare Air
 
-[Play Rare Air](https://wpr-creator.github.io/ocs-elem/rare-air/), a six-question word game with a pixel falcon rocket, funny call signs, and selectable animal astronauts. The public game is anonymous. The separate [classroom setup](classroom/rare-air/README.md) packages the same game for a school-restricted Apps Script deployment and a teacher-only Google Sheet.
+[Play Rare Air](https://wpr-creator.github.io/ocs-elem/rare-air/), a six-question word game with a pixel falcon rocket, funny call signs, and eight selectable animal astronauts and a 48-question bank. The public game is anonymous. The separate [classroom setup](classroom/rare-air/README.md) packages the same game for a classroom Apps Script deployment with a private class link and teacher PIN and a teacher-only Google Sheet.

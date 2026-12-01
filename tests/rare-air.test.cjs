@@ -117,3 +117,25 @@ test('classroom authorization, score recomputation and exactly-once save using a
   assert.ok(evaluate("rareAirCheck(22, 'bilboard').suggestions.includes('billboard')"));
   assert.equal(evaluate("rareAirCheck(22, 'helicopter').match"), undefined);
 });
+
+test('expanded bank supports everyday variants without accepting unrelated words', () => {
+  const evaluate = code => vm.runInNewContext(rules + '\n' + code);
+  assert.equal(evaluate('rareAirQuestions.length'), 48);
+  const cases = [[0, 'a bunny'], [0, 'the guinea pigs'], [3, 'my sneakers'],
+    [16, 'boxes'], [17, 'libraries'], [18, 'oysters'], [21, 'dragonflies'],
+    [22, 'a billboard'], [22, 'some comic books'], [30, 'hot cocoa'],
+    [31, 'carrots'], [32, 'pencil boxes'], [40, 'vet'], [46, 'plushie']];
+  for (const [id, text] of cases) {
+    assert.ok(evaluate(`rareAirCheck(${id}, ${JSON.stringify(text)}).match`), text);
+  }
+  assert.equal(evaluate("rareAirCheck(21, 'spider').match"), undefined);
+  assert.equal(evaluate("rareAirCheck(21, 'tick').match"), undefined);
+  assert.equal(evaluate("rareAirCheck(12, 'penguin').match"), undefined);
+  assert.equal(evaluate("rareAirCheck(22, 'banana').match"), undefined);
+  assert.ok(evaluate('rareAirQuestions.every(row => row.length === 3 && row.every(value => typeof value === "string" && value.length))'));
+  const visited = new Set();
+  for (let seed = 0; seed < 100; seed++) {
+    for (const id of evaluate(`rareAirRoute(${seed})`)) visited.add(id);
+  }
+  assert.equal(visited.size, 48);
+});
