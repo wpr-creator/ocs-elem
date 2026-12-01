@@ -27,23 +27,30 @@ measure ability, vocabulary age, prompt-specific response rarity, or player perc
 
 ## Challenge and map
 
-Six questions; maximum 30 fuel; Pluto requires **27**. Even five maximum-fuel answers
-plus one skip cannot reach Pluto. Every question has at least one accepted 5-fuel answer.
-Earth is the launch point (0); Mars 6; Jupiter 10; Saturn 14; Uranus 18; Neptune 22;
-Pluto 27. Mercury and Venus are shown behind Earth. Pluto is labeled a dwarf planet.
-The map is an illustrative solar-system order, not a scale model or flight simulation.
+Seven questions; maximum 35 fuel. Pluto requires 27. Reach Pluto by the end of question
+six, then earn 5 fuel on question seven to become champion and fly beyond the solar system.
+A final answer can still help a flight reach Pluto, but cannot retroactively qualify it for
+the champion win. A high total alone does not award champion. Every question has at least
+one accepted 5-fuel answer. Earth 0; Mars 6; Jupiter 10; Saturn 14; Uranus 18; Neptune 22;
+Pluto 27. Mercury and Venus appear behind Earth. The illustrated map is not to scale.
+
+Daily game #1 is December 1, 2026. The game number advances every calendar day at midnight
+America/Los_Angeles time. A date-derived seed gives all players the same seven questions
+in the same order for that game. Replaying the day repeats the same questions. The class
+code identifies a class and never rotates automatically; the private student link remains
+stable. The teacher board shows the current day; past flight records remain intact.
 
 ## Results and classroom continuity
 
 The flight report uses the existing pixel astronauts, a bright fuel total, achieved marker,
-a six-answer fuel chart, and an accessible text log. It has no simulated player distribution,
+a seven-answer fuel chart, and an accessible text log. It has no simulated player distribution,
 made-up percentile, flashing effects, timer pressure or student records in public assets.
 
 The client and Apps Script backend load the same frequency data and rules. Flight tickets
 include the scoring version; the server recomputes all fuel and Pluto eligibility.
-New saved rows add the scoring version in column F of the existing Flights tab. Earlier rows
-stay in place. Completion remains visible for old flights; the top-three board uses only the
-current scoring version, so old 2/4 scores are not ranked against the new scores.
+New saved rows use F for scoring version, G for champion, H for game day, and I for game number. Earlier rows
+stay in place. The daily board filters by game day; the top-three board uses only the
+current scoring version, champions first, so old 2/4 scores are not ranked against the new scores.
 
 The real class roster, existing class link, teacher PIN, Sheet ID and restricted Sheet stay
 in the existing deployment/Sheet and are not included here. No additional Google scopes needed.

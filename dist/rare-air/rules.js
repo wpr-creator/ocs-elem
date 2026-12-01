@@ -1,4 +1,5 @@
-const RARE_AIR_TURNS = 6;
+const RARE_AIR_TURNS = 7;
+const RARE_AIR_PLUTO_TURNS = 6;
 const RARE_AIR_GOAL = 27;
 const RARE_AIR_MAX_FUEL = 5;
 // Mercury and Venus are behind the launch point; Pluto is a dwarf planet.
@@ -82,6 +83,14 @@ function rareAirAnswers(id) {
   return rareAirQuestions[id][1].split('|').map(word => ({word, ...rareAirScore(word)}));
 }
 
+function rareAirOutcome(fuels) {
+  const total = fuels.reduce((sum, value) => sum + value, 0);
+  const plutoReady = fuels.length >= RARE_AIR_PLUTO_TURNS &&
+    fuels.slice(0, RARE_AIR_PLUTO_TURNS).reduce((sum, value) => sum + value, 0) >= RARE_AIR_GOAL;
+  return {fuel: total, reachedPluto: total >= RARE_AIR_GOAL, plutoReady,
+    champion: fuels.length === RARE_AIR_TURNS && plutoReady && fuels[RARE_AIR_PLUTO_TURNS] === RARE_AIR_MAX_FUEL};
+}
+
 function rareAirDistance(a, b) {
   const rows = Array.from({length: a.length + 1}, (_, i) => [i]);
   rows[0] = Array.from({length: b.length + 1}, (_, i) => i);
@@ -130,4 +139,15 @@ function rareAirRoute(seed) {
     [ids[i], ids[j]] = [ids[j], ids[i]];
   }
   return ids.slice(0, RARE_AIR_TURNS);
+}
+
+function rareAirDailyGame(dayKey) {
+  if (typeof dayKey !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) throw new Error('Invalid game date.');
+  const stamp = Date.parse(dayKey + 'T00:00:00Z');
+  if (!Number.isFinite(stamp) || new Date(stamp).toISOString().slice(0, 10) !== dayKey) throw new Error('Invalid game date.');
+  const number = Math.floor((stamp - Date.UTC(2026, 11, 1)) / 86400000) + 1;
+  if (number < 1) throw new Error('Invalid game date.');
+  let seed = 2166136261;
+  for (const char of dayKey) seed = Math.imul(seed ^ char.charCodeAt(0), 16777619) >>> 0;
+  return {dayKey, number, seed};
 }

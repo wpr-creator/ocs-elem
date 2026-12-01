@@ -10,11 +10,11 @@ const source = files => files.map(file => readFileSync(path.join(root, file), 'u
 const rules = source(['dist/rare-air/questions.js', 'dist/rare-air/frequency.js', 'dist/rare-air/rules.js']);
 const backend = source(['classroom/rare-air/Code.gs']);
 
-test('route is deterministic with six unique questions and corpus-based fuel', () => {
+test('route is deterministic with seven unique questions and corpus-based fuel', () => {
   const evaluate = code => vm.runInNewContext(rules + '\n' + code);
   const route = evaluate('rareAirRoute(5)');
-  assert.equal(route.length, 6);
-  assert.equal(new Set(route).size, 6);
+  assert.equal(route.length, 7);
+  assert.equal(new Set(route).size, 7);
   assert.deepEqual(Array.from(route), Array.from(evaluate('rareAirRoute(5)')));
   assert.equal(evaluate("rareAirCheck(6, 'BIKES').match.fuel"), evaluate("rareAirCheck(6, 'bike').match.fuel"));
   assert.equal(evaluate("rareAirCheck(6, 'helicopter').match.fuel"), 3);
@@ -44,6 +44,7 @@ test('classroom authorization, score recomputation and exactly-once save using a
       createTextFinder: id => ({matchEntireCell: () => ({findNext: () => rows.some(r => r[0] === id)})})
     })
   });
+  let testDay = '2026-12-01';
   const context = vm.createContext({
     CacheService: {getScriptCache: () => ({get: () => null, put() {}})},
     Session: {getActiveUser: () => ({getEmail: () => email})},
@@ -51,6 +52,7 @@ test('classroom authorization, score recomputation and exactly-once save using a
     SpreadsheetApp: {openById: () => ({getSheetByName: name => sheet(data[name])}), flush() {}},
     LockService: {getScriptLock: () => ({waitLock() {}, releaseLock() {}})},
     Utilities: {
+      formatDate: () => testDay,
       getUuid: () => 'b5d5bc12-2e4e-44a2-99b5-1f20c6c1eeea',
       computeHmacSha256Signature: (payload, key) => createHmac('sha256', key).update(payload).digest(),
       base64EncodeWebSafe: bytes => bytes.toString('base64').replaceAll('+', '-').replaceAll('/', '_')
@@ -73,27 +75,31 @@ test('classroom authorization, score recomputation and exactly-once save using a
   run('recordFlight(round, words); recordFlight(round, words);');
   assert.equal(data.Flights.length, 2);
   assert.equal(data.Flights[1][2], tester);
-  assert.equal(data.Flights[1][3], 30);
+  assert.equal(data.Flights[1][3], 35);
   assert.equal(data.Flights[1][4], true);
   assert.equal(data.Flights[0][5], 'Scoring version');
-  assert.equal(data.Flights[1][5], 'english-usage-1');
+  assert.equal(data.Flights[1][5], 'english-usage-7q-1');
+  assert.equal(data.Flights[1][6], true);
+  assert.equal(data.Flights[1][7], '2026-12-01');
+  assert.equal(data.Flights[1][8], 1);
   assert.throws(() => run("recordFlight({...round, scoringVersion: 'old'}, words)"), /game was updated/);
   run("const modest = {...round, id: 'a5d5bc12-2e4e-44a2-99b5-1f20c6c1eeea'}; modest.signature = signTicket_('jordan.example@ofarrellschool.org', modest); const modestWords = rareAirRoute(modest.seed).map(id => rareAirAnswers(id).find(a => a.fuel <= 4).word); recordFlight(modest, modestWords);");
-  assert.ok(data.Flights[2][3] <= 24);
+  assert.ok(data.Flights[2][3] <= 28);
   assert.equal(data.Flights[2][4], false);
   assert.throws(() => run('getTeacherDisplay()'), /Teacher access required/);
   const date = run('new Date()');
   data.Roster.push(['casey.example@ofarrellschool.org', 'Casey Example']);
   data.Flights.push(['replay', date, tester, 10, false],
-    ['avery-first', date, 'avery.example@ofarrellschool.org', 0, false, 'english-usage-1'],
+    ['avery-first', date, 'avery.example@ofarrellschool.org', 0, false, 'english-usage-7q-1', false, '2026-12-01', 1],
     ['off-roster', date, 'off-list@ofarrellschool.org', 24, true],
     ['casey-legacy', date, 'casey.example@ofarrellschool.org', 24, true]);
   email = 'teacher.example@ofarrellschool.org';
   const display = () => JSON.parse(run('JSON.stringify(getTeacherDisplay())'));
   assert.deepEqual(display(), {
-    students: [{name: 'Jordan Example', done: true}, {name: 'Avery Example', done: true},
-      {name: 'Casey Example', done: true}],
-    top: [{name: 'Jordan Example', fuel: 30}, {name: 'Avery Example', fuel: 0}]
+    game: JSON.parse(run('JSON.stringify(currentGame_())')),
+    students: [{name: 'Jordan Example', done: true, champion: true}, {name: 'Avery Example', done: true, champion: false},
+      {name: 'Casey Example', done: false, champion: false}],
+    top: [{name: 'Jordan Example', fuel: 35, champion: true}, {name: 'Avery Example', fuel: 0, champion: false}]
   });
   props.set('CLASSROOM_MODE', 'test');
   assert.equal(display().students.length, 1);
@@ -112,6 +118,13 @@ test('classroom authorization, score recomputation and exactly-once save using a
   assert.throws(() => run('beginFlight({...access, studentId: \'invalid\'})'), /Choose your name/);
   assert.throws(() => run('recordFlight(codeRound, words, {...access, studentId: getClassPilots(access.classCode)[1].id})'), /Invalid classroom flight/);
   run('recordFlight(codeRound, words, access)');
+  const historyLength = data.Flights.length;
+  testDay = '2026-12-02';
+  const tomorrow = JSON.parse(run("JSON.stringify(getTeacherDisplay('fictional-teacher-pin'))"));
+  assert.equal(tomorrow.game.number, 2);
+  assert.ok(tomorrow.students.every(student => !student.done && !student.champion));
+  assert.equal(tomorrow.top.length, 0);
+  assert.equal(data.Flights.length, historyLength);
   props.set('CLASSROOM_MODE', 'paused');
   assert.throws(() => run("getClassPilots('fictional-class')"), /paused/);
 
@@ -182,6 +195,25 @@ test('Pluto requires a strong complete flight and all planet markers have fixed 
   assert.equal(evaluate('rareAirDestination(27).name'), 'Pluto');
   assert.equal(evaluate('rareAirDestination(30).name'), 'Pluto');
   assert.ok(evaluate('RARE_AIR_TURNS * 2 < RARE_AIR_GOAL'));
-  assert.ok(evaluate('(RARE_AIR_TURNS - 1) * RARE_AIR_MAX_FUEL < RARE_AIR_GOAL'));
+  assert.ok(evaluate('(RARE_AIR_PLUTO_TURNS - 1) * RARE_AIR_MAX_FUEL < RARE_AIR_GOAL'));
   assert.ok(evaluate('rareAirQuestions.every((_, id) => rareAirAnswers(id).some(a => a.fuel === RARE_AIR_MAX_FUEL))'));
+});
+
+test('the seventh answer must earn 5 fuel after reaching Pluto in the first six', () => {
+  const evaluate = code => vm.runInNewContext(rules + '\n' + code);
+  assert.equal(evaluate('rareAirOutcome([5,5,5,4,4,4,5]).champion'), true);
+  assert.equal(evaluate('rareAirOutcome([5,5,5,5,5,5,4]).champion'), false);
+  assert.equal(evaluate('rareAirOutcome([5,5,4,4,4,4,5]).champion'), false);
+  assert.equal(evaluate('rareAirOutcome([5,5,4,4,4,4,5]).reachedPluto'), true);
+  assert.equal(evaluate('rareAirOutcome([5,5,5,4,4,4]).champion'), false);
+});
+test('daily game numbers and seven-question routes are deterministic and advance by calendar day', () => {
+  const evaluate = code => vm.runInNewContext(rules + '\n' + code);
+  assert.equal(evaluate("rareAirDailyGame('2026-12-01').number"), 1);
+  assert.equal(evaluate("rareAirDailyGame('2026-12-02').number"), 2);
+  const route = day => Array.from(evaluate(`rareAirRoute(rareAirDailyGame('${day}').seed)`));
+  assert.deepEqual(route('2026-12-01'), route('2026-12-01'));
+  assert.notDeepEqual(route('2026-12-01'), route('2026-12-02'));
+  assert.equal(route('2026-12-01').length, 7);
+  assert.throws(() => evaluate("rareAirDailyGame('2026-02-31')"), /Invalid game date/);
 });

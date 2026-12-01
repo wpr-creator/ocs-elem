@@ -113,7 +113,7 @@ select { max-width: 100%; padding: .55rem .75rem; background: #101833; color: #f
 .score-explanation a { color: #8ee9f3; text-underline-offset: .2em; }
 @media(max-width:420px) { .report-stats { gap: .5rem; } .report-stats span { font-size: .8rem; } .report-label, #report-pilot { font-size: .8rem; } }
 
-.planet-stops { list-style: none; display: grid; grid-template-columns: repeat(9,minmax(0,1fr)); gap: 2px; padding: .5rem .6rem; margin: 0; }
+.planet-stops { list-style: none; display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: 2px; padding: .5rem .6rem; margin: 0; }
 .planet-stops li { text-align: center; padding: .5rem .1rem; border: 1px solid transparent; border-radius: 6px; color: #c0c9ee; min-width: 0; }
 .planet-stops strong { display: block; font-size: .85rem; line-height: 1.6; }
 .planet-dot { display: block; width: 9px; height: 9px; margin: 0 auto .25rem; border-radius: 50%; box-shadow: 0 0 10px #b6e8f844; }
@@ -142,3 +142,11 @@ select { max-width: 100%; padding: .55rem .75rem; background: #101833; color: #f
 .class-join select { min-width: min(100%, 15rem); }
 #start { width: 100%; margin-top: .2rem; }
 #play h2 { font-size: clamp(1.4rem, 4vw, 1.85rem); }
+
+.champion-guide { color: #c0c9ee; font-size: .9rem; margin: -.35rem 0 .8rem; }
+.is-champion .score-number { color: #fff1b4; text-shadow: -3px 0 #64e8e4, 3px 2px #f292ba; }
+.is-champion #finish-title { color: #ffda85; }
+.is-champion #report-avatar { border-color: #ffcf84; box-shadow: 6px 6px #78d9d2; }
+
+.title-row { display: flex; align-items: center; justify-content: space-between; gap: .65rem; flex-wrap: wrap; }
+.masthead .game-number { color: #8ee9f3; font: 700 .95rem/1.5 ui-monospace,monospace; margin: 0; }

@@ -19,14 +19,15 @@
       <span id="mode">Practice flight</span>
     </header>
     <div class="masthead">
-        <h1 id="title">RARE AIR<span>.</span></h1>
+        <div class="title-row"><h1 id="title">RARE AIR<span>.</span></h1><p id="daily-game" class="game-number"></p></div>
         <p>Find words. Fuel your rocket.</p>
       </div>
 
     <section class="console" aria-label="Flight controls">
       <div id="welcome">
         <h2>Ready for launch?</h2>
-        <div id="intro" class="launch-guide"><span><strong>6</strong> questions</span><span>Rarer words = more fuel</span><span>Pluto: <strong>27 / 30</strong></span></div>
+        <div id="intro" class="launch-guide"><span><strong>7</strong> questions</span><span>Rarer words = more fuel</span><span>Pluto: <strong>27 fuel</strong></span></div>
+        <p class="champion-guide">Reach Pluto in six. Earn 5 fuel on question 7 to fly beyond!</p>
         <p id="practice-note" class="quiet" role="status"></p>
         <div id="crew" class="crew">
           <div id="call-sign-controls" class="actions call-sign">
@@ -58,15 +59,15 @@
         </div>
       </div>
       <div id="result" hidden>
-        <div class="report-header"><span class="report-label">RARE AIR / FLIGHT REPORT</span><span id="report-pilot"></span></div>
+        <div class="report-header"><span id="report-label" class="report-label">RARE AIR / FLIGHT REPORT</span><span id="report-pilot"></span></div>
         <div class="score-hero">
-          <div><p class="report-label">FUEL COLLECTED</p><p class="score-number"><span id="report-score">0</span><span class="score-unit"> / 30</span></p></div>
+          <div><p class="report-label">FUEL COLLECTED</p><p class="score-number"><span id="report-score">0</span><span class="score-unit"> / 35</span></p></div>
           <canvas id="report-avatar" width="32" height="32" aria-hidden="true"></canvas>
         </div>
         <h2 id="finish-title" tabindex="-1"></h2>
         <p id="finish-text"></p>
         <p id="report-destination" class="destination-badge"></p>
-        <div class="report-stats"><div><strong id="report-found">0/6</strong><span>Answers found</span></div><div><strong id="report-rare">0</strong><span>Rare finds · 4+ fuel</span></div><div><strong id="report-best">0</strong><span>Biggest boost</span></div></div>
+        <div class="report-stats"><div><strong id="report-found">0/7</strong><span>Answers found</span></div><div><strong id="report-rare">0</strong><span>Rare finds · 4+ fuel</span></div><div><strong id="report-best">0</strong><span>Biggest boost</span></div></div>
         <section class="flight-log" aria-labelledby="log-title"><div class="log-header"><h3 id="log-title">YOUR FLIGHT LOG</h3><span>Higher = more fuel</span></div><div id="report-chart"></div><ol id="report-answers"></ol></section>
         <details class="score-explanation"><summary>How does rarity fuel work?</summary><p>We use English word-frequency data: less-used words earn more fuel. The same answer keeps its score, whatever order you type it in. Plurals and alternate spellings share a score.</p><p>This estimates rarity in English, not how often other players chose an answer. Multiword answers use an estimate from their words. An answer without frequency data earns 1 practice fuel.</p><p>Source: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq 3.1.1 by Robyn Speer</a>, using English-usage data through about 2021. Data: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Includes Google Books Ngrams, Wikipedia, OpenSubtitles and freely available SUBTLEX data by Marc Brysbaert, Boris New and colleagues.</p></details>
         <p id="save-status" role="status"></p>
@@ -78,7 +79,7 @@
     </section>
 
     <section id="mission-map" class="mission" aria-label="Flight map">
-      <canvas id="flight" width="900" height="180" aria-hidden="true"></canvas>
+      <canvas id="flight" width="1000" height="180" aria-hidden="true"></canvas>
       <div class="route">
         <span>Earth launch</span>
         <progress id="fuel" value="0" max="27" aria-label="Fuel toward Pluto"></progress>

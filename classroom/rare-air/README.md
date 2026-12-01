@@ -55,8 +55,7 @@ before sharing with the class. Google Workspace policy may prohibit an Anyone de
 ## English-frequency scoring update
 
 The shared scorer now uses the attributed English-usage estimates in frequency.js, not the
-old manually assigned 2/4 groups. Scores range from 1 to 5 per accepted answer. Pluto takes
-27 out of 30 fuel. This is language-usage rarity, not observed classroom response frequency.
+old manually assigned 2/4 groups. Scores range from 1 to 5 per accepted answer. Pluto takes 27 fuel; the seventh question is the champion challenge (35 maximum). This is language-usage rarity, not observed classroom response frequency.
 See dist/rare-air/SOURCE.md for the formula, data licenses and limitations.
 
 The package includes the same data/rules on the client and server. Flight tickets bind the
@@ -64,3 +63,12 @@ scoring version. A game tab left open across a scoring update must reload before
 Existing roster IDs, access settings and saved records stay in place. New flight saves add
 `Scoring version` in column F. Existing completion indicators remain; top-three comparisons
 use only the current scoring version to avoid comparing old 2/4 totals with new 1–5 totals.
+
+## Daily seven-question games
+
+The same class code/link opens a new numbered game each calendar day (midnight Pacific).
+Game #1 is December 1, 2026. All players receive the same seven-question route for the date.
+The teacher display shows only the current daily game; no history is deleted.
+Reach Pluto with 27 fuel by question six, then earn 5 on question seven to win champion.
+Flights now record champion in column G, game day in H and game number in I. The scorer
+version is `english-usage-7q-1`; the existing roster IDs and credentials stay unchanged.

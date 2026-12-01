@@ -24,12 +24,14 @@
   .student.done { background: #173b43; border-color: #93e8ce; }
   canvas { display: block; margin: 0 auto .2rem; width: 44px; height: 52px; image-rendering: pixelated; }
   .state { display: block; font-size: .9rem; color: #d1d7f1; }
+  .student.champion { border-color: #ffcf84; background: #473b31; }
+  .done.champion .state { color: #ffcf84; }
   .done .state { color: #abf8dd; }
 </style>
 </head>
 <body>
 <header>
-  <h1>Rare Air · Classroom Flights</h1>
+  <h1 id="daily-title">Rare Air · Classroom Flights</h1>
   <div class="controls">
     <button id="refresh" type="button">Refresh</button>
     <button id="toggle" type="button" aria-expanded="false" aria-controls="leaders">Show top 3</button>
@@ -72,21 +74,22 @@
     return canvas;
   }
 
-  function render({students, top}) {
-    rockets.replaceChildren(...students.map(({name, done}) => {
+  function render({students, top, game}) {
+    byId('daily-title').textContent = `Rare Air #${game.number} · Class Flights`;
+    rockets.replaceChildren(...students.map(({name, done, champion}) => {
       const item = document.createElement('li');
       const label = document.createElement('strong');
       const state = document.createElement('span');
-      item.className = done ? 'student done' : 'student';
+      item.className = champion ? 'student done champion' : done ? 'student done' : 'student';
       label.textContent = name;
       state.className = 'state';
-      state.textContent = done ? 'Complete' : 'Waiting';
+      state.textContent = champion ? 'Champion' : done ? 'Complete' : 'Waiting';
       item.append(rocket(done), label, state);
       return item;
     }));
-    podium.replaceChildren(...top.map(({name, fuel}) => {
+    podium.replaceChildren(...top.map(({name, fuel, champion}) => {
       const item = document.createElement('li');
-      item.textContent = `${name} · ${fuel} fuel`;
+      item.textContent = `${name} · ${fuel} fuel${champion ? " · Champion" : ""}`;
       return item;
     }));
     if (!top.length) {

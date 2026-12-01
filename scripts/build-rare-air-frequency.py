@@ -24,7 +24,7 @@ for term in terms:
         group['estimated']=len(tokenize(term['word'],'en'))>1
 values={key:[groups[find(key)]['zipf'],int(groups[find(key)]['estimated'])] for key in sorted(parent)}
 header='''/* English-usage estimates derived with wordfreq 3.1.1 by Robyn Speer.\n * DATA LICENSE: CC BY-SA 4.0 https://creativecommons.org/licenses/by-sa/4.0/\n * Source: https://github.com/rspeer/wordfreq (language snapshot through about 2021).\n * Credits include Google Books Ngrams, Wikipedia, OPUS OpenSubtitles, and SUBTLEX\n * authors Marc Brysbaert, Boris New, and colleagues. SUBTLEX is freely available.\n * Full retained attribution: frequency-NOTICE.md and wordfreq-LICENSE.txt.\n * Modified: English subset of accepted answers; equivalent spellings use the highest\n * frequency. Values are [Zipf frequency, multi-token-estimate flag].\n * These are English usage estimates, NOT measured prompt-response probabilities. */\n'''
-(ROOT/'dist/rare-air/frequency.js').write_text(header+'const rareAirFrequency = '+json.dumps(values,separators=(',',':'))+';\nconst RARE_AIR_SCORING_VERSION = "english-usage-1";\n')
+(ROOT/'dist/rare-air/frequency.js').write_text(header+'const rareAirFrequency = '+json.dumps(values,separators=(',',':'))+';\nconst RARE_AIR_SCORING_VERSION = "english-usage-7q-1";\n')
 dist=distribution('wordfreq')
 license_file=next(p for p in dist.files if str(p).endswith('.dist-info/LICENSE.txt'))
 (ROOT/'dist/rare-air/wordfreq-LICENSE.txt').write_text(dist.locate_file(license_file).read_text())

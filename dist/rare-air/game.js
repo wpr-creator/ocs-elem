@@ -42,6 +42,7 @@
       pixels: ['F.F.F.F.', '.FFFFF..', 'FSDSDSF.', '.FFFFF..', 'F.SSS.F.', '..FFF...']}
   ];
   let pilot = pilots[0];
+  let championFlight = false;
 
   function drawPilot(context, option, x, y, scale) {
     const colors = {F: option.fur, S: option.face, D: '#12192e'};
@@ -54,7 +55,7 @@
 
   function stars() {
     for (let i = 1; i < 77; i++) {
-      const x = (i * 59 + i * i * 17) % 900;
+      const x = (i * 59 + i * i * 17) % 1000;
       const y = (i * 37 + i * i * 7) % 180;
       ctx.fillStyle = i % 7 ? '#606d9f' : '#dfd7f5';
       ctx.fillRect(x, y, i % 7 ? 1 : 2, i % 7 ? 1 : 2);
@@ -77,11 +78,11 @@
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const sunlight = ctx.createRadialGradient(-38, 108, 20, -38, 108, 175);
     sunlight.addColorStop(0, '#ffe49d'); sunlight.addColorStop(.35, '#e9a14488'); sunlight.addColorStop(1, '#e9a14400');
-    ctx.fillStyle = sunlight; ctx.fillRect(0, 0, 900, 180);
+    ctx.fillStyle = sunlight; ctx.fillRect(0, 0, 1000, 180);
     stars();
     planet(-42, 108, 97, '#f5ae42', ['#ffe897','#ed803d','#be5a36'], 3);
     ctx.strokeStyle = '#58759b'; ctx.setLineDash([3, 8]);
-    ctx.beginPath(); ctx.moveTo(76, 108); ctx.lineTo(880, 108); ctx.stroke(); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(76, 108); ctx.lineTo(975, 108); ctx.stroke(); ctx.setLineDash([]);
     rareAirStops.forEach((stop, index) => {
       if (stop.name === 'Saturn') {
         ctx.strokeStyle = '#b3a480'; ctx.lineWidth = 8;
@@ -109,6 +110,8 @@
       x = previous.x + (current.x - previous.x) * (capped - previous.fuel) / (current.fuel - previous.fuel);
       break;
     }
+    ctx.fillStyle = '#ffcf84'; ctx.fillRect(954, 101, 12, 12); ctx.fillRect(958, 95, 4, 24); ctx.fillRect(948, 105, 24, 4);
+    if (championFlight) x = 960;
     x = Math.round(x - 21);
     const y = 41;
     sprite.forEach((row, r) => [...row].forEach((pixel, c) => {
@@ -122,14 +125,14 @@
   function updateStops(fuel) {
     const destination = rareAirDestination(fuel);
     const list = byId('planet-stops');
-    list.replaceChildren(...rareAirStops.map(stop => {
+    list.replaceChildren(...[...rareAirStops, {name: 'Beyond', fuel: null, base: '#ffcf84', champion: true}].map(stop => {
       const item = document.createElement('li');
       const dot = document.createElement('span'); dot.className = 'planet-dot'; dot.style.backgroundColor = stop.base;
       const label = document.createElement('strong'); label.textContent = stop.name;
       const note = document.createElement('span'); note.className = 'stop-fuel';
-      note.textContent = stop.fuel === null ? '' : stop.fuel === 0 ? 'Launch' : `${stop.fuel} fuel`;
+      note.textContent = stop.champion ? 'Q7 champion' : stop.fuel === null ? '' : stop.fuel === 0 ? 'Launch' : `${stop.fuel} fuel`;
       item.className = stop.fuel === null ? 'inner-planet' : fuel >= stop.fuel ? 'reached-stop' : '';
-      if (stop.name === destination.name) { item.classList.add('current-stop'); item.setAttribute('aria-current', 'step'); }
+      if ((stop.champion && championFlight) || (!championFlight && stop.name === destination.name)) { item.classList.add('current-stop'); item.setAttribute('aria-current', 'step'); }
       item.append(dot, label, note);
       return item;
     }));
@@ -164,6 +167,18 @@
   const saveStatus = byId('save-status');
   let route, ticket, responses, fuel, tries, waitingForNext;
   let classAccess;
+  let dailyGame;
+  function todayGame() {
+    const parts = new Intl.DateTimeFormat('en-US', {timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date());
+    const part = type => parts.find(part => part.type === type).value;
+    return rareAirDailyGame(`${part('year')}-${part('month')}-${part('day')}`);
+  }
+  function showDailyGame(game) {
+    dailyGame = game;
+    byId('daily-game').textContent = `Daily game #${game.number}`;
+  }
+  showDailyGame(todayGame());
+
 
   function showTurn() {
     tries = 0;
@@ -173,16 +188,21 @@
     answer.value = feedback.textContent = '';
     choices.replaceChildren();
     byId('turn').textContent = `Question ${responses.length + 1} of ${RARE_AIR_TURNS}`;
+    if (responses.length === RARE_AIR_PLUTO_TURNS) {
+      byId('turn').textContent = fuel >= RARE_AIR_GOAL ? 'Champion question · 7 of 7' : 'Final question · 7 of 7';
+    }
     question.textContent = rareAirQuestions[route[responses.length]][0];
     question.focus();
   }
 
   function launch(round) {
     ticket = round;
+    showDailyGame(round.game);
     route = rareAirRoute(round.seed);
     byId('mission-map').hidden = false;
     responses = [];
     fuel = 0;
+    championFlight = false;
     updateStops(0);
     byId('fuel').value = 0;
     byId('fuel-label').textContent = `0 of ${RARE_AIR_GOAL} fuel`;
@@ -193,7 +213,7 @@
   }
 
   function requestLaunch(button, error) {
-    if (!classroomMode) return launch({seed: Math.floor(Math.random() * 4294967296)});
+    if (!classroomMode) { const game = todayGame(); return launch({seed: game.seed, game}); }
     if (!classroom) {
       error.textContent = 'Classroom connection unavailable. Reload or ask your teacher.';
       return;
@@ -218,11 +238,13 @@
     responses.push(match?.word ?? null);
     const oldFuel = fuel;
     fuel += match?.fuel ?? 0;
+    championFlight = rareAirOutcome(responses.map((word, i) => word ? rareAirCheck(route[i], word).match.fuel : 0)).champion;
     if (fuel !== oldFuel) animate(oldFuel, fuel);
     updateStops(fuel);
     byId('fuel').value = Math.min(fuel, RARE_AIR_GOAL);
     byId('fuel-label').textContent = `${fuel} of ${RARE_AIR_GOAL} fuel`;
     feedback.textContent = message || `${match.word} works! +${match.fuel} fuel.`;
+    if (responses.length === RARE_AIR_PLUTO_TURNS && fuel >= RARE_AIR_GOAL) feedback.textContent += ' Pluto reached! One champion question to go.';
     form.hidden = skip.hidden = choices.hidden = true;
     next.textContent = responses.length === RARE_AIR_TURNS ? 'See flight results' : 'Next question';
     next.hidden = false;
@@ -276,8 +298,10 @@
       ...(word ? rareAirScore(word) : {fuel: 0, zipf: null})
     }));
     byId('report-score').textContent = fuel;
+    byId('report-label').textContent = `RARE AIR #${dailyGame.number} / FLIGHT REPORT`;
     const destination = rareAirDestination(fuel);
-    byId('report-destination').textContent = destination.name === 'Pluto' ? 'PLUTO LANDING · 27+ FUEL' : `FURTHEST MARKER · ${destination.name.toUpperCase()}`;
+    result.classList.toggle('is-champion', championFlight);
+    byId('report-destination').textContent = championFlight ? 'BEYOND THE SOLAR SYSTEM · CHAMPION' : destination.name === 'Pluto' ? 'PLUTO LANDING · 27+ FUEL' : `FURTHEST MARKER · ${destination.name.toUpperCase()}`;
     byId('report-pilot').textContent = pilot.name;
     byId('report-found').textContent = `${entries.filter(entry => entry.word).length}/${RARE_AIR_TURNS}`;
     byId('report-rare').textContent = entries.filter(entry => entry.fuel >= 4).length;
@@ -290,7 +314,7 @@
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 900 190');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', 'Fuel earned on each of your six answers, from zero to five. Each answer is listed below.');
+    svg.setAttribute('aria-label', 'Fuel earned on each of your seven answers, from zero to five. Each answer is listed below.');
     function shape(tag, attributes, label) {
       const element = document.createElementNS(ns, tag);
       Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
@@ -303,7 +327,7 @@
       shape('line', {x1: 50, x2: 870, y1: y, y2: y, class: 'chart-grid'});
       shape('text', {x: 24, y: y + 5, class: 'chart-label'}, value);
     }
-    const points = entries.map((entry, index) => [85 + index * 150, 145 - entry.fuel * 24]);
+    const points = entries.map((entry, index) => [85 + index * (730 / (RARE_AIR_TURNS - 1)), 145 - entry.fuel * 24]);
     shape('polyline', {points: points.map(point => point.join(',')).join(' '), class: 'chart-trail'});
     points.forEach(([x, y], index) => {
       const entry = entries[index];
@@ -338,8 +362,10 @@
     result.hidden = false;
     byId('mission-map').hidden = true;
     renderReport();
-    byId('finish-title').textContent = fuel >= RARE_AIR_GOAL ? 'Pluto explorer!' : 'Flight complete!';
-    byId('finish-text').textContent = fuel >= RARE_AIR_GOAL
+    byId('finish-title').textContent = championFlight ? 'Solar-system champion!' : fuel >= RARE_AIR_GOAL ? 'Pluto explorer!' : 'Flight complete!';
+    byId('finish-text').textContent = championFlight
+      ? `Pluto in six, then a 5-fuel final answer. You flew beyond with ${fuel} fuel!`
+      : fuel >= RARE_AIR_GOAL
       ? `You reached Pluto with ${fuel} fuel. Keep exploring new words!`
       : `You earned ${fuel} fuel. Pluto takes ${RARE_AIR_GOAL}. Try a less-used word on your next flight!`;
     byId('finish-title').focus();
@@ -351,6 +377,7 @@
   again.addEventListener('click', () => {
     byId('fuel').value = 0;
     byId('fuel-label').textContent = `0 of ${RARE_AIR_GOAL} fuel`;
+    championFlight = false;
     animate(0, 0);
     updateStops(0);
     result.hidden = true;

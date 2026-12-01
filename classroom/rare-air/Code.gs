@@ -113,14 +113,19 @@ function flightStudent_(access) {
 }
 
 function signTicket_(email, round) {
-  const payload = [email, round.id, round.seed, round.started, RARE_AIR_TURNS, round.scoringVersion].join('|');
+  const payload = [email, round.id, round.seed, round.started, RARE_AIR_TURNS, round.scoringVersion, round.game?.dayKey, round.game?.number].join('|');
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(payload, requiredProperty_('TICKET_SECRET')));
+}
+
+function currentGame_() {
+  return rareAirDailyGame(Utilities.formatDate(new Date(), 'America/Los_Angeles', 'yyyy-MM-dd'));
 }
 
 function beginFlight(access) {
   const email = flightStudent_(access);
   const id = Utilities.getUuid();
-  const round = {id, seed: parseInt(id.slice(0, 8), 16), started: Date.now(), scoringVersion: RARE_AIR_SCORING_VERSION};
+  const game = currentGame_();
+  const round = {id, seed: game.seed, game, started: Date.now(), scoringVersion: RARE_AIR_SCORING_VERSION};
   round.signature = signTicket_(email, round);
   return round;
 }
@@ -135,6 +140,8 @@ function recordFlight(round, responses, access) {
     !Array.isArray(responses) || responses.length !== RARE_AIR_TURNS) {
     throw new Error('Invalid classroom flight.');
   }
+  const game = rareAirDailyGame(round.game?.dayKey);
+  if (game.number !== round.game.number || game.seed !== round.seed) throw new Error('Invalid classroom flight.');
   const expected = signTicket_(email, round);
   let difference = 0;
   for (let i = 0; i < expected.length; i++) {
@@ -142,12 +149,14 @@ function recordFlight(round, responses, access) {
   }
   if (difference) throw new Error('Invalid classroom flight.');
   const route = rareAirRoute(round.seed);
-  const fuel = responses.reduce((total, word, i) => {
-    if (word === null) return total;
+  const fuels = responses.map((word, i) => {
+    if (word === null) return 0;
     const match = rareAirAnswers(route[i]).find(answer => answer.word === word);
     if (!match) throw new Error('Invalid classroom answer.');
-    return total + match.fuel;
-  }, 0);
+    return match.fuel;
+  });
+  const outcome = rareAirOutcome(fuels);
+  const fuel = outcome.fuel;
 
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
@@ -161,7 +170,17 @@ function recordFlight(round, responses, access) {
     const header = scoringHeader.getDisplayValues()[0][0];
     if (!header) scoringHeader.setValues([['Scoring version']]);
     else if (header !== 'Scoring version') throw new Error('Classroom configuration is incomplete.');
-    flights.appendRow([round.id, new Date(), email, fuel, fuel >= RARE_AIR_GOAL, RARE_AIR_SCORING_VERSION]);
+    const championHeader = flights.getRange(1, 7, 1, 1);
+    const championLabel = championHeader.getDisplayValues()[0][0];
+    if (!championLabel) championHeader.setValues([['Champion']]);
+    else if (championLabel !== 'Champion') throw new Error('Classroom configuration is incomplete.');
+    for (const [column, label] of [[8, 'Game day'], [9, 'Game number']]) {
+      const cell = flights.getRange(1, column, 1, 1);
+      const existing = cell.getDisplayValues()[0][0];
+      if (!existing) cell.setValues([[label]]);
+      else if (existing !== label) throw new Error('Classroom configuration is incomplete.');
+    }
+    flights.appendRow([round.id, new Date(), email, fuel, outcome.reachedPluto, RARE_AIR_SCORING_VERSION, outcome.champion, game.dayKey, game.number]);
     SpreadsheetApp.flush();
     return {saved: true};
   } finally {
@@ -185,18 +204,22 @@ function getTeacherDisplay(pin) {
   const testEmail = mode === 'test' ? requiredProperty_('TEST_EMAIL').trim().toLowerCase() : '';
   const roster = classroomSheet_('Roster', ROSTER_HEADERS).getDataRange().getDisplayValues().slice(1);
   const flights = classroomSheet_('Flights', FLIGHT_HEADERS).getDataRange().getValues().slice(1);
+  const game = currentGame_();
   const best = new Map();
   const completed = new Set();
-  for (const [, date, address, fuel, , scoringVersion] of flights) {
+  for (const [, date, address, fuel, , scoringVersion, champion, gameDay] of flights) {
     if (typeof address !== 'string' || !Number.isInteger(fuel) || fuel < 0 ||
       fuel > RARE_AIR_TURNS * RARE_AIR_MAX_FUEL || !(date instanceof Date) || !Number.isFinite(date.getTime())) continue;
     const email = address.trim().toLowerCase();
+    const savedDay = gameDay instanceof Date ? Utilities.formatDate(gameDay, 'America/Los_Angeles', 'yyyy-MM-dd') : gameDay;
+    if (savedDay !== game.dayKey) continue;
     completed.add(email);
     if (scoringVersion !== RARE_AIR_SCORING_VERSION) continue;
     const time = date.getTime();
+    const isChampion = champion === true;
     const previous = best.get(email);
-    if (!previous || fuel > previous.fuel || (fuel === previous.fuel && time < previous.time)) {
-      best.set(email, {fuel, time});
+    if (!previous || (isChampion && !previous.champion) || (isChampion === previous.champion && (fuel > previous.fuel || (fuel === previous.fuel && time < previous.time)))) {
+      best.set(email, {fuel, time, champion: isChampion});
     }
   }
   const seen = new Set();
@@ -209,10 +232,11 @@ function getTeacherDisplay(pin) {
     students.push({name: name.trim(), done: completed.has(email), score: best.get(email) || null});
   }
   const top = students.filter(student => student.score).sort((a, b) =>
-    b.score.fuel - a.score.fuel || a.score.time - b.score.time || a.name.localeCompare(b.name)
+    Number(b.score.champion) - Number(a.score.champion) || b.score.fuel - a.score.fuel || a.score.time - b.score.time || a.name.localeCompare(b.name)
   ).slice(0, 3);
   return {
-    students: students.map(({name, done}) => ({name, done})),
-    top: top.map(({name, score}) => ({name, fuel: score.fuel}))
+    game,
+    students: students.map(({name, done, score}) => ({name, done, champion: Boolean(score?.champion)})),
+    top: top.map(({name, score}) => ({name, fuel: score.fuel, champion: score.champion}))
   };
 }
