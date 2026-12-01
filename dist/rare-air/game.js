@@ -150,7 +150,7 @@
     }).withFailureHandler(() => {
       button.disabled = false;
       error.textContent = 'Could not start a classroom flight. Ask your teacher, or try again.';
-    }).beginFlight(classAccess);
+    }).beginFlight(classAccess || null);
   }
 
   function commit(match, message) {
@@ -205,7 +205,7 @@
     }).withFailureHandler(() => {
       saveStatus.textContent = 'Your flight could not be saved. Try again or ask your teacher.';
       retry.hidden = false;
-    }).recordFlight(ticket, responses, classAccess);
+    }).recordFlight(ticket, responses, classAccess || null);
   }
 
   function finish() {
@@ -283,8 +283,8 @@
         classAccess = {classCode: code.value.trim(), studentId: select.value};
         start.disabled = !select.value;
       });
-      setup.addEventListener('submit', event => {
-        event.preventDefault(); join.disabled = true; start.disabled = true;
+      function joinClass() {
+        join.disabled = true; start.disabled = true;
         classroom.withSuccessHandler(students => {
           join.disabled = false;
           select.replaceChildren(new Option('Choose your name', ''));
@@ -293,9 +293,18 @@
           byId('practice-note').textContent = students.length ? 'Choose your own name. Your teacher can see completed flights.' : 'Your teacher needs to add the class roster.';
           select.focus();
         }).withFailureHandler(() => {
-          join.disabled = false;
+          join.disabled = false; codeLabel.hidden = join.hidden = false;
           byId('practice-note').textContent = 'Could not join. Check the class code with your teacher.';
         }).getClassPilots(code.value.trim());
+      }
+      setup.addEventListener('submit', event => { event.preventDefault(); joinClass(); });
+      globalThis.google?.script?.url?.getLocation(location => {
+        const linkedCode = new URLSearchParams(location.hash).get('class');
+        if (!linkedCode) return;
+        code.value = linkedCode;
+        codeLabel.hidden = join.hidden = true;
+        byId('practice-note').textContent = 'Joining your class…';
+        joinClass();
       });
     }
 

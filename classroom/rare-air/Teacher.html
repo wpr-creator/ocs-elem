@@ -115,7 +115,7 @@
       login.hidden = false;
       teacherPin = undefined;
       status.textContent = 'Enter your teacher PIN to open class results.';
-    }).getTeacherDisplay(teacherPin);
+    }).getTeacherDisplay(teacherPin || null);
   }
   toggle.addEventListener('click', () => {
     const leaders = byId('leaders');

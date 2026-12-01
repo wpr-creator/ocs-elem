@@ -29,8 +29,8 @@ Verify the display from both intended teacher accounts and check that a student 
 An alternative to school-account access is now available. The Sheet stays restricted.
 Set `ACCESS_MODE` to `code`, `CLASS_CODE` to a private class code of at least 8 characters,
 and `TEACHER_PIN` to a different private teacher PIN of at least 8 characters.
-Keep both in Script Properties only. Never commit them or include them in URLs.
-Use the student `/exec` link with the class code; students choose their own first name.
+Keep both in Script Properties; never commit them or include the teacher PIN in a URL.
+Use the student `/exec` link with the class code; students choose their own first name. For no typing, append `#class=<URL-encoded-class-code>` to the student link. Treat this class link as private; anyone who has it can join. The fragment is read using google.script.url.getLocation and is not a server query parameter.
 Use `?view=teacher` and the separate PIN for results. Share the teacher PIN only with authorized teachers.
 Anyone with the class code can choose a roster name; this is classroom practice, not verified identity.
 Neither the roster emails nor results are returned by the student roster endpoint.
