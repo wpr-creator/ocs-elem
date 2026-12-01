@@ -205,7 +205,7 @@
     championFlight = false;
     updateStops(0);
     byId('fuel').value = 0;
-    byId('fuel-label').textContent = `0 of ${RARE_AIR_GOAL} fuel`;
+    byId('fuel-label').textContent = '0 fuel';
     animate(0, 0);
     welcome.hidden = result.hidden = true;
     play.hidden = false;
@@ -241,8 +241,8 @@
     championFlight = rareAirOutcome(responses.map((word, i) => word ? rareAirCheck(route[i], word).match.fuel : 0)).champion;
     if (fuel !== oldFuel) animate(oldFuel, fuel);
     updateStops(fuel);
-    byId('fuel').value = Math.min(fuel, RARE_AIR_GOAL);
-    byId('fuel-label').textContent = `${fuel} of ${RARE_AIR_GOAL} fuel`;
+    byId('fuel').value = championFlight ? 32 : Math.min(fuel, RARE_AIR_GOAL);
+    byId('fuel-label').textContent = `${fuel} fuel`;
     feedback.textContent = message || `${match.word} works! +${match.fuel} fuel.`;
     if (responses.length === RARE_AIR_PLUTO_TURNS && fuel >= RARE_AIR_GOAL) feedback.textContent += ' Pluto reached! One champion question to go.';
     form.hidden = skip.hidden = choices.hidden = true;
@@ -376,7 +376,7 @@
   start.addEventListener('click', () => requestLaunch(start, byId('practice-note')));
   again.addEventListener('click', () => {
     byId('fuel').value = 0;
-    byId('fuel-label').textContent = `0 of ${RARE_AIR_GOAL} fuel`;
+    byId('fuel-label').textContent = '0 fuel';
     championFlight = false;
     animate(0, 0);
     updateStops(0);
