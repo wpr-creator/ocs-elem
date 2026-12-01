@@ -23,3 +23,31 @@ To update a classroom deployment, repack from the desired commit, update the fou
 Open the classroom deployment URL with `?view=teacher` appended. This view uses the teacher sign-in allowlist and refreshes every 15 seconds while visible. A rocket lights up after the student saves any complete flight, including flights with zero fuel. The optional top-three display uses each student's best fuel total and breaks ties by the earliest time that total was recorded. It starts hidden on every page load.
 
 Verify the display from both intended teacher accounts and check that a student account cannot open it or retrieve its data. Use the display only with the authorized classroom audience. The projector view uses names from the private Sheet. Keep the teacher URL out of public navigation.
+
+## Class code access (no Google sign-in for players or display)
+
+An alternative to school-account access is now available. The Sheet stays restricted.
+Set `ACCESS_MODE` to `code`, `CLASS_CODE` to a private class code of at least 8 characters,
+and `TEACHER_PIN` to a different private teacher PIN of at least 8 characters.
+Keep both in Script Properties only. Never commit them or include them in URLs.
+Use the student `/exec` link with the class code; students choose their own first name.
+Use `?view=teacher` and the separate PIN for results. Share the teacher PIN only with authorized teachers.
+Anyone with the class code can choose a roster name; this is classroom practice, not verified identity.
+Neither the roster emails nor results are returned by the student roster endpoint.
+
+Use the same Roster and Flights tabs. For a class without email addresses, Roster column A may
+hold unique non-identifying IDs (for example `pilot-01`); column B holds first names,
+with last initials only where needed to distinguish names. Existing IDs must remain stable
+so saved flights stay associated with the correct student. The existing header labels are
+retained for compatibility. Never put this roster in the public repository.
+`CLASSROOM_MODE=test` continues to filter to the fictional trial entry; set `live` only
+when the actual roster is ready. Set `paused` to disable play and data retrieval.
+
+Deploy as the owner with access **Anyone** to remove Google's sign-in gate. This is a deliberate
+access change: application code checks the class code or teacher PIN on every data request.
+The generated package includes `Bundled.gs` for projects using one Code.gs: replace the existing
+single file with its contents rather than adding it alongside the separate backend/rules files.
+For projects using separate files, use Code.gs, RareAirRules.gs, Index.html and Teacher.html instead.
+Update the existing deployment to a new version so its current links remain stable.
+Test incorrect codes/PINs, a signed-out launch, one completed fictional flight, and teacher readback
+before sharing with the class. Google Workspace policy may prohibit an Anyone deployment.

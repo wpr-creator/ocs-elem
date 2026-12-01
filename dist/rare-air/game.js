@@ -110,6 +110,7 @@
   const start = byId('start');
   const saveStatus = byId('save-status');
   let route, ticket, responses, fuel, tries, waitingForNext;
+  let classAccess;
 
   function showTurn() {
     tries = 0;
@@ -149,7 +150,7 @@
     }).withFailureHandler(() => {
       button.disabled = false;
       error.textContent = 'Could not start a classroom flight. Ask your teacher, or try again.';
-    }).beginFlight();
+    }).beginFlight(classAccess);
   }
 
   function commit(match, message) {
@@ -190,7 +191,7 @@
       choices.firstElementChild.focus();
     } else {
       feedback.textContent = tries > 1 ? 'You can try a different word or skip this question.' :
-        'That word is outside our answer list. Try another word.';
+        'Our word list may be missing your idea. Try another answer or ask your teacher.';
     }
   });
 
@@ -204,7 +205,7 @@
     }).withFailureHandler(() => {
       saveStatus.textContent = 'Your flight could not be saved. Try again or ask your teacher.';
       retry.hidden = false;
-    }).recordFlight(ticket, responses);
+    }).recordFlight(ticket, responses, classAccess);
   }
 
   function finish() {
@@ -261,6 +262,43 @@
     byId('mode').textContent = 'Classroom flight';
     byId('home').hidden = true;
     byId('practice-note').textContent = 'Your teacher can see your completed flights.';
+    if (typeof RARE_AIR_CODE_ACCESS !== 'undefined') {
+      start.disabled = true;
+      const setup = document.createElement('form');
+      const codeLabel = document.createElement('label');
+      codeLabel.textContent = 'Class code';
+      const code = document.createElement('input');
+      code.type = 'password'; code.autocomplete = 'off'; code.required = true;
+      codeLabel.append(code);
+      const join = document.createElement('button');
+      join.type = 'submit'; join.textContent = 'Join class';
+      const pilotLabel = document.createElement('label');
+      pilotLabel.textContent = 'Your name';
+      const select = document.createElement('select');
+      select.required = true; pilotLabel.append(select); pilotLabel.hidden = true;
+      setup.append(codeLabel, join, pilotLabel);
+      welcome.insertBefore(setup, start);
+      code.addEventListener('input', () => { start.disabled = true; classAccess = undefined; pilotLabel.hidden = true; });
+      select.addEventListener('change', () => {
+        classAccess = {classCode: code.value.trim(), studentId: select.value};
+        start.disabled = !select.value;
+      });
+      setup.addEventListener('submit', event => {
+        event.preventDefault(); join.disabled = true; start.disabled = true;
+        classroom.withSuccessHandler(students => {
+          join.disabled = false;
+          select.replaceChildren(new Option('Choose your name', ''));
+          students.forEach(student => select.add(new Option(student.name, student.id)));
+          pilotLabel.hidden = false;
+          byId('practice-note').textContent = students.length ? 'Choose your own name. Your teacher can see completed flights.' : 'Your teacher needs to add the class roster.';
+          select.focus();
+        }).withFailureHandler(() => {
+          join.disabled = false;
+          byId('practice-note').textContent = 'Could not join. Check the class code with your teacher.';
+        }).getClassPilots(code.value.trim());
+      });
+    }
+
   }
   const buttons = pilots.map(option => {
     const button = document.createElement('button');

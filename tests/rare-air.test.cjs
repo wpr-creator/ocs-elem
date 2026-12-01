@@ -44,6 +44,7 @@ test('classroom authorization, score recomputation and exactly-once save using a
     })
   });
   const context = vm.createContext({
+    CacheService: {getScriptCache: () => ({get: () => null, put() {}})},
     Session: {getActiveUser: () => ({getEmail: () => email})},
     PropertiesService: {getScriptProperties: () => ({getProperty: key => props.get(key)})},
     SpreadsheetApp: {openById: () => ({getSheetByName: name => sheet(data[name])}), flush() {}},
@@ -88,4 +89,31 @@ test('classroom authorization, score recomputation and exactly-once save using a
   });
   props.set('CLASSROOM_MODE', 'test');
   assert.equal(display().students.length, 1);
+  props.set('ACCESS_MODE', 'code');
+  props.set('CLASS_CODE', 'fictional-class');
+  props.set('TEACHER_PIN', 'fictional-teacher-pin');
+  props.set('CLASSROOM_MODE', 'live');
+  email = '';
+  assert.throws(() => run("getClassPilots('wrong')"), /Check your code/);
+  const pilots = JSON.parse(run("JSON.stringify(getClassPilots('fictional-class'))"));
+  assert.equal(pilots.length, 3);
+  assert.ok(pilots.every(pilot => !pilot.id.includes('@') && Object.keys(pilot).length === 2));
+  assert.throws(() => run("getTeacherDisplay('fictional-class')"), /Check your code/);
+  assert.equal(run("getTeacherDisplay('fictional-teacher-pin').students.length"), 3);
+  run("const access = {classCode: 'fictional-class', studentId: getClassPilots('fictional-class')[0].id}; const codeRound = beginFlight(access);");
+  assert.throws(() => run('beginFlight({...access, studentId: \'invalid\'})'), /Choose your name/);
+  assert.throws(() => run('recordFlight(codeRound, words, {...access, studentId: getClassPilots(access.classCode)[1].id})'), /Invalid classroom flight/);
+  run('recordFlight(codeRound, words, access)');
+  props.set('CLASSROOM_MODE', 'paused');
+  assert.throws(() => run("getClassPilots('fictional-class')"), /paused/);
+
+});
+
+ test('reading accepts less obvious real-world answers, plurals and spelling help', () => {
+  const evaluate = code => vm.runInNewContext(rules + '\n' + code);
+  for (const word of ['billboard', 'billboards', 'subtitles', 'braille', 'receipt', 'street sign']) {
+    assert.equal(evaluate(`rareAirCheck(22, ${JSON.stringify(word)}).match.fuel`), 4);
+  }
+  assert.ok(evaluate("rareAirCheck(22, 'bilboard').suggestions.includes('billboard')"));
+  assert.equal(evaluate("rareAirCheck(22, 'helicopter').match"), undefined);
 });

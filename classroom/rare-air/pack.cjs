@@ -19,7 +19,7 @@ const style = read('style.css').replace('../fonts/manrope-variable.woff2', 'data
 const html = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + style + '</style>')
   .replace(/\s*<script defer src="[^"]+"><\/script>/g, '')
-  .replace('</body>', () => '<script>const RARE_AIR_CLASSROOM = true;</script>\n' +
+  .replace('</body>', () => '<script>const RARE_AIR_CLASSROOM = true;<? if (codeAccess) { ?>const RARE_AIR_CODE_ACCESS = true;<? } ?></script>\n' +
     scripts.map(name => '<script>\n' + read(name) + '\n</script>').join('\n') + '\n</body>');
 
 fs.mkdirSync(destination, {recursive: true});
@@ -29,3 +29,15 @@ for (const name of ['Code.gs', 'Teacher.html', 'appsscript.json']) {
   fs.copyFileSync(path.join(__dirname, name), path.join(destination, name));
 }
 fs.copyFileSync(path.join(game, '../fonts/manrope-OFL.txt'), path.join(destination, 'manrope-OFL.txt'));
+
+// Single-file form for deployments already using one Code.gs file.
+const teacher = fs.readFileSync(path.join(__dirname, 'Teacher.html'), 'utf8');
+let backend = fs.readFileSync(path.join(__dirname, 'Code.gs'), 'utf8')
+  .replace("HtmlService.createHtmlOutputFromFile('Teacher')", "HtmlService.createHtmlOutput(rareAirTeacherHtml_())")
+  .replace("const template = HtmlService.createTemplateFromFile('Index');\n    template.codeAccess = codeAccess_();\n    return template.evaluate()", "return HtmlService.createHtmlOutput(rareAirStudentHtml_())");
+const marker = '<? if (codeAccess) { ?>const RARE_AIR_CODE_ACCESS = true;<? } ?>';
+const bundled = backend + '\n' + scripts.slice(0, 2).map(read).join('\n') +
+  '\nfunction rareAirStudentHtml_() { return ' + JSON.stringify(html) +
+  '.replace(' + JSON.stringify(marker) + ', codeAccess_() ? "const RARE_AIR_CODE_ACCESS = true;" : ""); }\n' +
+  'function rareAirTeacherHtml_() { return ' + JSON.stringify(teacher) + '; }\n';
+fs.writeFileSync(path.join(destination, 'Bundled.gs'), bundled);

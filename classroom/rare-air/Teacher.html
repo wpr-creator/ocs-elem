@@ -14,6 +14,7 @@
   h2 { margin-bottom: .6rem; }
   p { color: #d1d7f1; }
   button { min-height: 44px; padding: .5rem .8rem; border: 1px solid #8494c0; border-radius: .6rem; background: #263760; color: white; font: inherit; cursor: pointer; }
+  input, select { font: inherit; min-height: 44px; max-width: 100%; padding: .5rem; }
   :focus-visible { outline: 3px solid #ffcf84; outline-offset: 3px; }
   section { margin-top: 1rem; }
   ol, ul { margin: 0; }
@@ -34,6 +35,7 @@
     <button id="toggle" type="button" aria-expanded="false" aria-controls="leaders">Show top 3</button>
   </div>
 </header>
+<form id="login" hidden><label>Teacher PIN <input id="pin" type="password" autocomplete="off" required></label> <button type="submit">Open class results</button></form>
 <p id="status" role="status">Loading classroom flights…</p>
 <section id="leaders" hidden aria-labelledby="top-title">
   <h2 id="top-title">Top 3 by best flight</h2>
@@ -95,19 +97,25 @@
     status.textContent = `${students.filter(student => student.done).length} of ${students.length} complete`;
   }
 
+  let teacherPin;
   let loading = false;
+  const login = byId('login');
+  login.addEventListener('submit', event => { event.preventDefault(); teacherPin = byId('pin').value.trim(); load(); });
   function load() {
     if (loading || !globalThis.google?.script?.run) return;
     loading = refresh.disabled = true;
     google.script.run.withSuccessHandler(display => {
       loading = refresh.disabled = false;
+      login.hidden = true;
       render(display);
     }).withFailureHandler(() => {
       loading = refresh.disabled = false;
       rockets.replaceChildren();
       podium.replaceChildren();
-      status.textContent = 'The classroom display is unavailable. Check your school sign-in or try Refresh.';
-    }).getTeacherDisplay();
+      login.hidden = false;
+      teacherPin = undefined;
+      status.textContent = 'Enter your teacher PIN to open class results.';
+    }).getTeacherDisplay(teacherPin);
   }
   toggle.addEventListener('click', () => {
     const leaders = byId('leaders');

@@ -5,11 +5,13 @@ const FLIGHT_HEADERS = ['Round ID', 'Completed at', 'School email', 'Fuel', 'Rea
 function doGet(event) {
   try {
     if (event?.parameter?.view === 'teacher') {
-      requireTeacher_();
+      if (!codeAccess_()) requireTeacher_();
       return HtmlService.createHtmlOutputFromFile('Teacher').setTitle('Rare Air Teacher Display');
     }
-    studentEmail_();
-    return HtmlService.createHtmlOutputFromFile('Index').setTitle('Rare Air Classroom');
+    if (!codeAccess_()) studentEmail_();
+    const template = HtmlService.createTemplateFromFile('Index');
+    template.codeAccess = codeAccess_();
+    return template.evaluate().setTitle('Rare Air Classroom');
   } catch (_) {
     return HtmlService.createHtmlOutput('<meta name="viewport" content="width=device-width, initial-scale=1"><h1>Classroom flight unavailable</h1><p>Sign in with your school account and ask your teacher for help.</p>');
   }
@@ -65,21 +67,66 @@ function studentEmail_() {
   return email;
 }
 
+function codeAccess_() {
+  return PropertiesService.getScriptProperties().getProperty('ACCESS_MODE') === 'code';
+}
+
+function checkCode_(value, property) {
+  if (typeof value !== 'string' || value.length > 100) throw new Error('Check your code and try again.');
+  const cache = CacheService.getScriptCache();
+  const key = 'attempts:' + property;
+  const attempts = Number(cache.get(key) || 0);
+  if (attempts >= 100) throw new Error('Too many attempts. Please wait a minute.');
+  const expected = requiredProperty_(property);
+  if (expected.length < 8 || value.trim() !== expected) {
+    cache.put(key, String(attempts + 1), 60);
+    throw new Error('Check your code and try again.');
+  }
+}
+
+function codeRoster_() {
+  const mode = requiredProperty_('CLASSROOM_MODE');
+  if (mode !== 'test' && mode !== 'live') throw new Error('Classroom is paused.');
+  const rows = classroomSheet_('Roster', ROSTER_HEADERS).getDataRange().getDisplayValues().slice(1);
+  const test = mode === 'test' ? requiredProperty_('TEST_EMAIL').trim().toLowerCase() : '';
+  return rows.filter(([id, name]) => id && name.trim() && (!test || id.trim().toLowerCase() === test))
+    .map(([id, name]) => ({id: id.trim().toLowerCase(), name: name.trim()}));
+}
+
+function publicStudent_(student) {
+  return {id: Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(student.id,
+    requiredProperty_('TICKET_SECRET'))), name: student.name};
+}
+
+function getClassPilots(classCode) {
+  if (!codeAccess_()) throw new Error('Class code access unavailable.');
+  checkCode_(classCode, 'CLASS_CODE');
+  return codeRoster_().map(publicStudent_);
+}
+
+function flightStudent_(access) {
+  if (!codeAccess_()) return studentEmail_();
+  checkCode_(access?.classCode, 'CLASS_CODE');
+  const student = codeRoster_().find(student => publicStudent_(student).id === access?.studentId);
+  if (!student) throw new Error('Choose your name to start.');
+  return student.id;
+}
+
 function signTicket_(email, round) {
   const payload = [email, round.id, round.seed, round.started, RARE_AIR_TURNS].join('|');
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(payload, requiredProperty_('TICKET_SECRET')));
 }
 
-function beginFlight() {
-  const email = studentEmail_();
+function beginFlight(access) {
+  const email = flightStudent_(access);
   const id = Utilities.getUuid();
   const round = {id, seed: parseInt(id.slice(0, 8), 16), started: Date.now()};
   round.signature = signTicket_(email, round);
   return round;
 }
 
-function recordFlight(round, responses) {
-  const email = studentEmail_();
+function recordFlight(round, responses, access) {
+  const email = flightStudent_(access);
   if (!round || typeof round.id !== 'string' || !/^[\da-f-]{36}$/.test(round.id) ||
     !Number.isInteger(round.seed) || round.seed < 0 || round.seed > 4294967295 ||
     !Number.isSafeInteger(round.started) || round.started > Date.now() ||
@@ -117,7 +164,8 @@ function recordFlight(round, responses) {
   }
 }
 
-function requireTeacher_() {
+function requireTeacher_(pin) {
+  if (codeAccess_()) return checkCode_(pin, 'TEACHER_PIN');
   const email = Session.getActiveUser().getEmail().trim().toLowerCase();
   const teachers = requiredProperty_('TEACHER_EMAILS').toLowerCase().split(',').map(value => value.trim());
   if (!email.endsWith(RARE_AIR_DOMAIN) || !teachers.includes(email)) {
@@ -125,8 +173,8 @@ function requireTeacher_() {
   }
 }
 
-function getTeacherDisplay() {
-  requireTeacher_();
+function getTeacherDisplay(pin) {
+  requireTeacher_(pin);
   const mode = requiredProperty_('CLASSROOM_MODE');
   if (mode !== 'live' && mode !== 'test') throw new Error('Classroom display unavailable.');
   const testEmail = mode === 'test' ? requiredProperty_('TEST_EMAIL').trim().toLowerCase() : '';
@@ -147,7 +195,7 @@ function getTeacherDisplay() {
   const students = [];
   for (const [address, name] of roster) {
     const email = address.trim().toLowerCase();
-    if (!email.endsWith(RARE_AIR_DOMAIN) || !name.trim() || seen.has(email) ||
+    if ((!codeAccess_() && !email.endsWith(RARE_AIR_DOMAIN)) || !email || !name.trim() || seen.has(email) ||
       (mode === 'test' && email !== testEmail)) continue;
     seen.add(email);
     students.push({name: name.trim(), score: best.get(email) || null});
