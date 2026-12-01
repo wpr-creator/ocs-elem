@@ -18,27 +18,16 @@
       <a id="home" href="../" target="_top">OCS Elementary</a>
       <span id="mode">Practice flight</span>
     </header>
-    <section class="mission" aria-labelledby="title">
-      <div class="masthead">
+    <div class="masthead">
         <h1 id="title">RARE AIR<span>.</span></h1>
         <p>Find words. Fuel your rocket.</p>
       </div>
-      <canvas id="flight" width="900" height="180" aria-hidden="true"></canvas>
-      <div class="route">
-        <span>Earth launch</span>
-        <progress id="fuel" value="0" max="27" aria-label="Fuel toward Pluto"></progress>
-        <span>Pluto</span>
-      </div>
-      <p class="fuel-label" id="fuel-label">0 of 27 fuel</p>
-      <ol class="planet-stops" id="planet-stops" aria-label="Solar-system markers"></ol>
-      <p class="map-note">Launch from Earth. Pluto is a dwarf planet. Map not to scale.</p>
-    </section>
 
     <section class="console" aria-label="Flight controls">
       <div id="welcome">
         <h2>Ready for launch?</h2>
-        <p id="intro">Play six questions. Each accepted answer earns <strong>1–5 fuel</strong>. Less-used English words earn more. Reach <strong>27 of 30 fuel</strong> to land on Pluto!</p>
-        <p id="practice-note" class="quiet">Practice is anonymous. Nothing is saved.</p>
+        <div id="intro" class="launch-guide"><span><strong>6</strong> questions</span><span>Rarer words = more fuel</span><span>Pluto: <strong>27 / 30</strong></span></div>
+        <p id="practice-note" class="quiet" role="status"></p>
         <div id="crew" class="crew">
           <div id="call-sign-controls" class="actions call-sign">
             <p id="call-sign" role="status"></p>
@@ -86,6 +75,17 @@
           <button id="retry" type="button" hidden>Retry save</button>
         </div>
       </div>
+    </section>
+
+    <section id="mission-map" class="mission" aria-label="Flight map">
+      <canvas id="flight" width="900" height="180" aria-hidden="true"></canvas>
+      <div class="route">
+        <span>Earth launch</span>
+        <progress id="fuel" value="0" max="27" aria-label="Fuel toward Pluto"></progress>
+        <span>Pluto</span>
+      </div>
+      <p class="fuel-label" id="fuel-label">0 of 27 fuel</p>
+      <ol class="planet-stops" id="planet-stops" aria-label="Solar-system markers"></ol>
     </section>
   </main>
 </body>

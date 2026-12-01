@@ -127,7 +127,7 @@
       const dot = document.createElement('span'); dot.className = 'planet-dot'; dot.style.backgroundColor = stop.base;
       const label = document.createElement('strong'); label.textContent = stop.name;
       const note = document.createElement('span'); note.className = 'stop-fuel';
-      note.textContent = stop.fuel === null ? 'Inner planet' : stop.fuel === 0 ? 'Launch' : `${stop.fuel} fuel`;
+      note.textContent = stop.fuel === null ? '' : stop.fuel === 0 ? 'Launch' : `${stop.fuel} fuel`;
       item.className = stop.fuel === null ? 'inner-planet' : fuel >= stop.fuel ? 'reached-stop' : '';
       if (stop.name === destination.name) { item.classList.add('current-stop'); item.setAttribute('aria-current', 'step'); }
       item.append(dot, label, note);
@@ -180,7 +180,7 @@
   function launch(round) {
     ticket = round;
     route = rareAirRoute(round.seed);
-    byId('title').closest('section').hidden = false;
+    byId('mission-map').hidden = false;
     responses = [];
     fuel = 0;
     updateStops(0);
@@ -336,7 +336,7 @@
   function finish() {
     play.hidden = true;
     result.hidden = false;
-    byId('title').closest('section').hidden = true;
+    byId('mission-map').hidden = true;
     renderReport();
     byId('finish-title').textContent = fuel >= RARE_AIR_GOAL ? 'Pluto explorer!' : 'Flight complete!';
     byId('finish-text').textContent = fuel >= RARE_AIR_GOAL
@@ -354,7 +354,7 @@
     animate(0, 0);
     updateStops(0);
     result.hidden = true;
-    byId('title').closest('section').hidden = false;
+    byId('mission-map').hidden = false;
     welcome.hidden = false;
     start.focus();
   });
@@ -391,10 +391,11 @@
     byId('mode').hidden = true;
     byId('home').closest('header').hidden = true;
     byId('home').hidden = true;
-    byId('practice-note').textContent = 'Your teacher can see your completed flights.';
+    byId('practice-note').textContent = '';
     if (typeof RARE_AIR_CODE_ACCESS !== 'undefined') {
       start.disabled = true;
       const setup = document.createElement('form');
+      setup.className = 'class-join';
       const codeLabel = document.createElement('label');
       codeLabel.textContent = 'Class code';
       const code = document.createElement('input');
@@ -407,7 +408,7 @@
       const select = document.createElement('select');
       select.required = true; pilotLabel.append(select); pilotLabel.hidden = true;
       setup.append(codeLabel, join, pilotLabel);
-      welcome.insertBefore(setup, start);
+      welcome.insertBefore(setup, byId('crew'));
       code.addEventListener('input', () => { start.disabled = true; classAccess = undefined; pilotLabel.hidden = true; });
       select.addEventListener('change', () => {
         classAccess = {classCode: code.value.trim(), studentId: select.value};
@@ -420,7 +421,7 @@
           select.replaceChildren(new Option('Choose your name', ''));
           students.forEach(student => select.add(new Option(student.name, student.id)));
           pilotLabel.hidden = false;
-          byId('practice-note').textContent = students.length ? 'Choose your own name. Your teacher can see completed flights.' : 'Your teacher needs to add the class roster.';
+          byId('practice-note').textContent = students.length ? '' : 'Your teacher needs to add the class roster.';
           select.focus();
         }).withFailureHandler(() => {
           join.disabled = false; codeLabel.hidden = join.hidden = false;

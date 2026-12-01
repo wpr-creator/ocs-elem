@@ -40,7 +40,7 @@ h2 { margin: 0 0 .55rem; font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.2;
 p { line-height: 1.55; }
 #welcome p { max-width: 54ch; }
 .quiet, #turn, #save-status { color: var(--muted); }
-#save-status:empty, #feedback:empty { display: none; }
+#practice-note:empty, #save-status:empty, #feedback:empty { display: none; }
 .actions, .turn-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .turn-line { justify-content: space-between; margin-bottom: .4rem; }
 #turn { margin: 0; font-weight: 800; }
@@ -124,3 +124,21 @@ select { max-width: 100%; padding: .55rem .75rem; background: #101833; color: #f
 .map-note { color: #c0c9ee; text-align: center; font-size: .75rem; margin: .25rem .5rem .75rem; }
 .destination-badge { display: inline-block; padding: .55rem .7rem; border: 1px solid #e8bb7b; color: #ffda9c; font: 700 .85rem/1.5 ui-monospace,monospace; }
 @media(max-width:650px) { .planet-stops { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 4px; } .planet-stops li { display: grid; grid-template-columns: 12px 1fr; align-items: center; column-gap: .35rem; text-align: left; padding: .35rem .5rem; } .planet-dot { margin: 0; } .stop-fuel { grid-column: 2; } }
+
+/* Setup and every question come first; the live map follows the controls. */
+.top { min-height: 44px; }
+.masthead { padding: .8rem .2rem 1rem; }
+.masthead h1 { font-size: clamp(2.1rem, 5vw, 3rem); }
+.masthead p { font-size: .9rem; margin: .4rem 0 0; }
+.console { margin-top: 0; padding: clamp(15px, 3vw, 22px); }
+.mission { margin-top: 14px; padding-bottom: .3rem; }
+#welcome h2 { font-size: 1.55rem; margin-bottom: .75rem; }
+.launch-guide { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1rem; }
+.launch-guide span { padding: .35rem .55rem; background: #101833; border: 1px solid #3e507d; border-radius: 7px; color: #d8e1fa; font-size: .85rem; line-height: 1.5; }
+.launch-guide span:last-child { border-color: #ae925f; color: #ffda9c; }
+.class-join { display: flex; align-items: end; flex-wrap: wrap; gap: .65rem; margin: .75rem 0 1rem; }
+.class-join label { margin: 0; }
+.class-join input, .class-join select { display: block; margin-top: .35rem; }
+.class-join select { min-width: min(100%, 15rem); }
+#start { width: 100%; margin-top: .2rem; }
+#play h2 { font-size: clamp(1.4rem, 4vw, 1.85rem); }
