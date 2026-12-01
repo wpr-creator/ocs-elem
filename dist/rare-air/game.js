@@ -54,8 +54,8 @@
 
   function stars() {
     for (let i = 1; i < 77; i++) {
-      const x = (i * 59 + i * i * 17) % 415;
-      const y = (i * 37 + i * i * 7) % 91;
+      const x = (i * 59 + i * i * 17) % 900;
+      const y = (i * 37 + i * i * 7) % 180;
       ctx.fillStyle = i % 7 ? '#606d9f' : '#dfd7f5';
       ctx.fillRect(x, y, i % 7 ? 1 : 2, i % 7 ? 1 : 2);
     }
@@ -75,19 +75,64 @@
 
   function draw(distance) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
+    const sunlight = ctx.createRadialGradient(-38, 108, 20, -38, 108, 175);
+    sunlight.addColorStop(0, '#ffe49d'); sunlight.addColorStop(.35, '#e9a14488'); sunlight.addColorStop(1, '#e9a14400');
+    ctx.fillStyle = sunlight; ctx.fillRect(0, 0, 900, 180);
     stars();
-    ctx.fillStyle = '#576894';
-    for (let x = 52; x < 379; x += 8) ctx.fillRect(x, 57, 3, 1);
-    planet(38, 63, 28, '#598bdd', ['#7dd7aa', '#c5eafa', '#3e5bb1'], 2);
-    planet(384, 54, 16, '#ca9a9e', ['#f3ceb0', '#976e90', '#a97890'], 4);
-    const x = Math.round(32 + Math.min(distance, RARE_AIR_GOAL) / RARE_AIR_GOAL * 296);
-    const y = Math.round(36 - Math.sin(Math.min(distance, RARE_AIR_GOAL) / RARE_AIR_GOAL * Math.PI) * 16);
+    planet(-42, 108, 97, '#f5ae42', ['#ffe897','#ed803d','#be5a36'], 3);
+    ctx.strokeStyle = '#58759b'; ctx.setLineDash([3, 8]);
+    ctx.beginPath(); ctx.moveTo(76, 108); ctx.lineTo(880, 108); ctx.stroke(); ctx.setLineDash([]);
+    rareAirStops.forEach((stop, index) => {
+      if (stop.name === 'Saturn') {
+        ctx.strokeStyle = '#b3a480'; ctx.lineWidth = 8;
+        ctx.beginPath(); ctx.ellipse(stop.x, 108, 40, 10, -.35, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+      if (stop.name === 'Jupiter') {
+        for (let y = -stop.radius; y <= stop.radius; y++) {
+          const half = Math.floor(Math.sqrt(stop.radius ** 2 - y ** 2));
+          ctx.fillStyle = [stop.base, ...stop.patches][Math.abs(Math.floor(y / 4)) % 4];
+          ctx.fillRect(stop.x - half, 108 + y, half * 2, 1);
+        }
+      } else planet(stop.x, 108, stop.radius, stop.base, stop.patches, index * 2);
+      if (stop.fuel !== null && distance >= stop.fuel) {
+        ctx.strokeStyle = stop.fuel === 27 ? '#ffcf84' : '#a3f5d2';
+        ctx.strokeRect(stop.x - stop.radius - 5, 108 - stop.radius - 5, stop.radius * 2 + 10, stop.radius * 2 + 10);
+      }
+    });
+    const stops = rareAirStops.filter(stop => stop.fuel !== null);
+    const capped = Math.min(distance, RARE_AIR_GOAL);
+    let x = stops[0].x;
+    for (let i = 1; i < stops.length; i++) {
+      const previous = stops[i - 1], current = stops[i];
+      if (capped >= current.fuel) { x = current.x; continue; }
+      x = previous.x + (current.x - previous.x) * (capped - previous.fuel) / (current.fuel - previous.fuel);
+      break;
+    }
+    x = Math.round(x - 21);
+    const y = 41;
     sprite.forEach((row, r) => [...row].forEach((pixel, c) => {
       if (pixel === '.') return;
       ctx.fillStyle = pixel === 'R' ? pilot.trim : 'HGD'.includes(pixel) ? palette.B : palette[pixel];
       ctx.fillRect(x + c * 2, y + r * 2, 2, 2);
     }));
     drawPilot(ctx, pilot, x + 20, y + 8, 1);
+  }
+
+  function updateStops(fuel) {
+    const destination = rareAirDestination(fuel);
+    const list = byId('planet-stops');
+    list.replaceChildren(...rareAirStops.map(stop => {
+      const item = document.createElement('li');
+      const dot = document.createElement('span'); dot.className = 'planet-dot'; dot.style.backgroundColor = stop.base;
+      const label = document.createElement('strong'); label.textContent = stop.name;
+      const note = document.createElement('span'); note.className = 'stop-fuel';
+      note.textContent = stop.fuel === null ? 'Inner planet' : stop.fuel === 0 ? 'Launch' : `${stop.fuel} fuel`;
+      item.className = stop.fuel === null ? 'inner-planet' : fuel >= stop.fuel ? 'reached-stop' : '';
+      if (stop.name === destination.name) { item.classList.add('current-stop'); item.setAttribute('aria-current', 'step'); }
+      item.append(dot, label, note);
+      return item;
+    }));
   }
 
   let animation = 0;
@@ -135,10 +180,12 @@
   function launch(round) {
     ticket = round;
     route = rareAirRoute(round.seed);
+    byId('title').closest('section').hidden = false;
     responses = [];
     fuel = 0;
+    updateStops(0);
     byId('fuel').value = 0;
-    byId('fuel-label').textContent = '0 of 18 fuel';
+    byId('fuel-label').textContent = `0 of ${RARE_AIR_GOAL} fuel`;
     animate(0, 0);
     welcome.hidden = result.hidden = true;
     play.hidden = false;
@@ -154,6 +201,10 @@
     button.disabled = true;
     classroom.withSuccessHandler(round => {
       button.disabled = false;
+      if (round.scoringVersion !== RARE_AIR_SCORING_VERSION) {
+        error.textContent = 'The game was updated. Reload this page before launching.';
+        return;
+      }
       launch(round);
     }).withFailureHandler(() => {
       button.disabled = false;
@@ -168,6 +219,7 @@
     const oldFuel = fuel;
     fuel += match?.fuel ?? 0;
     if (fuel !== oldFuel) animate(oldFuel, fuel);
+    updateStops(fuel);
     byId('fuel').value = Math.min(fuel, RARE_AIR_GOAL);
     byId('fuel-label').textContent = `${fuel} of ${RARE_AIR_GOAL} fuel`;
     feedback.textContent = message || `${match.word} works! +${match.fuel} fuel.`;
@@ -210,19 +262,86 @@
     classroom.withSuccessHandler(() => {
       saveStatus.textContent = 'Your teacher can see that you finished.';
       again.disabled = false;
-    }).withFailureHandler(() => {
-      saveStatus.textContent = 'Your flight could not be saved. Try again or ask your teacher.';
+    }).withFailureHandler(error => {
+      saveStatus.textContent = error?.message?.includes('game was updated')
+        ? 'The game was updated. Reload this page and start a new flight.'
+        : 'Your flight could not be saved. Try again or ask your teacher.';
       retry.hidden = false;
     }).recordFlight(ticket, responses, classAccess || null);
+  }
+
+  function renderReport() {
+    const entries = responses.map((word, index) => ({
+      word, question: rareAirQuestions[route[index]][0],
+      ...(word ? rareAirScore(word) : {fuel: 0, zipf: null})
+    }));
+    byId('report-score').textContent = fuel;
+    const destination = rareAirDestination(fuel);
+    byId('report-destination').textContent = destination.name === 'Pluto' ? 'PLUTO LANDING · 27+ FUEL' : `FURTHEST MARKER · ${destination.name.toUpperCase()}`;
+    byId('report-pilot').textContent = pilot.name;
+    byId('report-found').textContent = `${entries.filter(entry => entry.word).length}/${RARE_AIR_TURNS}`;
+    byId('report-rare').textContent = entries.filter(entry => entry.fuel >= 4).length;
+    byId('report-best').textContent = `+${Math.max(...entries.map(entry => entry.fuel))}`;
+    const avatar = byId('report-avatar').getContext('2d');
+    avatar.clearRect(0, 0, 32, 32);
+    drawPilot(avatar, pilot, 4, 6, 3);
+
+    const ns = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 900 190');
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', 'Fuel earned on each of your six answers, from zero to five. Each answer is listed below.');
+    function shape(tag, attributes, label) {
+      const element = document.createElementNS(ns, tag);
+      Object.entries(attributes).forEach(([key, value]) => element.setAttribute(key, value));
+      if (label !== undefined) element.textContent = label;
+      svg.append(element);
+      return element;
+    }
+    for (let value = 0; value <= RARE_AIR_MAX_FUEL; value++) {
+      const y = 145 - value * 24;
+      shape('line', {x1: 50, x2: 870, y1: y, y2: y, class: 'chart-grid'});
+      shape('text', {x: 24, y: y + 5, class: 'chart-label'}, value);
+    }
+    const points = entries.map((entry, index) => [85 + index * 150, 145 - entry.fuel * 24]);
+    shape('polyline', {points: points.map(point => point.join(',')).join(' '), class: 'chart-trail'});
+    points.forEach(([x, y], index) => {
+      const entry = entries[index];
+      shape('line', {x1: x, x2: x, y1: y, y2: 145, class: 'chart-stem'});
+      shape('rect', {x: x - 6, y: y - 6, width: 12, height: 12,
+        class: entry.fuel >= 4 ? 'chart-star rare' : entry.fuel ? 'chart-star' : 'chart-star skipped'});
+      shape('text', {x, y: 174, 'text-anchor': 'middle', class: 'chart-label'}, `Q${index + 1}`);
+    });
+    byId('report-chart').replaceChildren(svg);
+    byId('report-answers').replaceChildren(...entries.map((entry, index) => {
+      const row = document.createElement('li');
+      const number = document.createElement('span');
+      number.className = 'log-number'; number.textContent = String(index + 1).padStart(2, '0');
+      const copy = document.createElement('div');
+      const prompt = document.createElement('p');
+      prompt.className = 'log-question'; prompt.textContent = entry.question;
+      const word = document.createElement('strong');
+      word.textContent = entry.word || 'Skipped — another chance next flight';
+      const score = document.createElement('span');
+      score.className = 'log-fuel';
+      score.textContent = `+${entry.fuel}`;
+      score.setAttribute('aria-label', `${entry.fuel} fuel`);
+      row.className = entry.fuel >= 4 ? 'rare-answer' : '';
+      copy.append(prompt, word);
+      row.append(number, copy, score);
+      return row;
+    }));
   }
 
   function finish() {
     play.hidden = true;
     result.hidden = false;
-    byId('finish-title').textContent = fuel >= RARE_AIR_GOAL ? 'You reached Pluto!' : 'Flight complete!';
+    byId('title').closest('section').hidden = true;
+    renderReport();
+    byId('finish-title').textContent = fuel >= RARE_AIR_GOAL ? 'Pluto explorer!' : 'Flight complete!';
     byId('finish-text').textContent = fuel >= RARE_AIR_GOAL
-      ? `Your astronaut made it with ${fuel} fuel.`
-      : `You earned ${fuel} fuel. Try some less common words on your next flight!`;
+      ? `You reached Pluto with ${fuel} fuel. Keep exploring new words!`
+      : `You earned ${fuel} fuel. Pluto takes ${RARE_AIR_GOAL}. Try a less-used word on your next flight!`;
     byId('finish-title').focus();
     saveStatus.textContent = '';
     if (classroomMode) saveFlight();
@@ -231,9 +350,11 @@
   start.addEventListener('click', () => requestLaunch(start, byId('practice-note')));
   again.addEventListener('click', () => {
     byId('fuel').value = 0;
-    byId('fuel-label').textContent = '0 of 18 fuel';
+    byId('fuel-label').textContent = `0 of ${RARE_AIR_GOAL} fuel`;
     animate(0, 0);
+    updateStops(0);
     result.hidden = true;
+    byId('title').closest('section').hidden = false;
     welcome.hidden = false;
     start.focus();
   });
@@ -343,5 +464,6 @@
     byId('pilots').append(button);
     return button;
   });
+  updateStops(0);
   draw(0);
 })();

@@ -8,6 +8,7 @@
   <title>Rare Air | OCS Elementary</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="questions.js"></script>
+  <script defer src="frequency.js"></script>
   <script defer src="rules.js"></script>
   <script defer src="game.js"></script>
 </head>
@@ -22,19 +23,21 @@
         <h1 id="title">RARE AIR<span>.</span></h1>
         <p>Find words. Fuel your rocket.</p>
       </div>
-      <canvas id="flight" width="416" height="96" aria-hidden="true"></canvas>
+      <canvas id="flight" width="900" height="180" aria-hidden="true"></canvas>
       <div class="route">
-        <span>Earth</span>
-        <progress id="fuel" value="0" max="18" aria-label="Fuel toward Pluto"></progress>
+        <span>Earth launch</span>
+        <progress id="fuel" value="0" max="27" aria-label="Fuel toward Pluto"></progress>
         <span>Pluto</span>
       </div>
-      <p class="fuel-label" id="fuel-label">0 of 18 fuel</p>
+      <p class="fuel-label" id="fuel-label">0 of 27 fuel</p>
+      <ol class="planet-stops" id="planet-stops" aria-label="Solar-system markers"></ol>
+      <p class="map-note">Launch from Earth. Pluto is a dwarf planet. Map not to scale.</p>
     </section>
 
     <section class="console" aria-label="Flight controls">
       <div id="welcome">
         <h2>Ready for launch?</h2>
-        <p id="intro">Play six questions. A common answer adds <strong>2 fuel</strong>. A less common answer adds <strong>4 fuel</strong>. Reach 18 to land on Pluto!</p>
+        <p id="intro">Play six questions. Each accepted answer earns <strong>1–5 fuel</strong>. Less-used English words earn more. Reach <strong>27 of 30 fuel</strong> to land on Pluto!</p>
         <p id="practice-note" class="quiet">Practice is anonymous. Nothing is saved.</p>
         <div id="crew" class="crew">
           <div id="call-sign-controls" class="actions call-sign">
@@ -66,8 +69,17 @@
         </div>
       </div>
       <div id="result" hidden>
+        <div class="report-header"><span class="report-label">RARE AIR / FLIGHT REPORT</span><span id="report-pilot"></span></div>
+        <div class="score-hero">
+          <div><p class="report-label">FUEL COLLECTED</p><p class="score-number"><span id="report-score">0</span><span class="score-unit"> / 30</span></p></div>
+          <canvas id="report-avatar" width="32" height="32" aria-hidden="true"></canvas>
+        </div>
         <h2 id="finish-title" tabindex="-1"></h2>
         <p id="finish-text"></p>
+        <p id="report-destination" class="destination-badge"></p>
+        <div class="report-stats"><div><strong id="report-found">0/6</strong><span>Answers found</span></div><div><strong id="report-rare">0</strong><span>Rare finds · 4+ fuel</span></div><div><strong id="report-best">0</strong><span>Biggest boost</span></div></div>
+        <section class="flight-log" aria-labelledby="log-title"><div class="log-header"><h3 id="log-title">YOUR FLIGHT LOG</h3><span>Higher = more fuel</span></div><div id="report-chart"></div><ol id="report-answers"></ol></section>
+        <details class="score-explanation"><summary>How does rarity fuel work?</summary><p>We use English word-frequency data: less-used words earn more fuel. The same answer keeps its score, whatever order you type it in. Plurals and alternate spellings share a score.</p><p>This estimates rarity in English, not how often other players chose an answer. Multiword answers use an estimate from their words. An answer without frequency data earns 1 practice fuel.</p><p>Source: <a href="https://github.com/rspeer/wordfreq" target="_blank" rel="noopener">wordfreq 3.1.1 by Robyn Speer</a>, using English-usage data through about 2021. Data: <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Includes Google Books Ngrams, Wikipedia, OpenSubtitles and freely available SUBTLEX data by Marc Brysbaert, Boris New and colleagues.</p></details>
         <p id="save-status" role="status"></p>
         <div class="actions">
           <button id="again" type="button">Fly again</button>

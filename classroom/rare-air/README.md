@@ -51,3 +51,16 @@ For projects using separate files, use Code.gs, RareAirRules.gs, Index.html and 
 Update the existing deployment to a new version so its current links remain stable.
 Test incorrect codes/PINs, a signed-out launch, one completed fictional flight, and teacher readback
 before sharing with the class. Google Workspace policy may prohibit an Anyone deployment.
+
+## English-frequency scoring update
+
+The shared scorer now uses the attributed English-usage estimates in frequency.js, not the
+old manually assigned 2/4 groups. Scores range from 1 to 5 per accepted answer. Pluto takes
+27 out of 30 fuel. This is language-usage rarity, not observed classroom response frequency.
+See dist/rare-air/SOURCE.md for the formula, data licenses and limitations.
+
+The package includes the same data/rules on the client and server. Flight tickets bind the
+scoring version. A game tab left open across a scoring update must reload before a new flight.
+Existing roster IDs, access settings and saved records stay in place. New flight saves add
+`Scoring version` in column F. Existing completion indicators remain; top-three comparisons
+use only the current scoring version to avoid comparing old 2/4 totals with new 1–5 totals.

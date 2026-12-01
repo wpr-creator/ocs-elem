@@ -1,5 +1,23 @@
 const RARE_AIR_TURNS = 6;
-const RARE_AIR_GOAL = 18;
+const RARE_AIR_GOAL = 27;
+const RARE_AIR_MAX_FUEL = 5;
+// Mercury and Venus are behind the launch point; Pluto is a dwarf planet.
+const rareAirStops = [
+  {name: 'Mercury', fuel: null, x: 94, radius: 7, base: '#aba39d', patches: ['#d9d0bb','#7d7470','#665d5a']},
+  {name: 'Venus', fuel: null, x: 177, radius: 12, base: '#d9ad6b', patches: ['#f6d69b','#a47e53','#866443']},
+  {name: 'Earth', fuel: 0, x: 260, radius: 15, base: '#538fdc', patches: ['#77d1a5','#d6effb','#3557ac']},
+  {name: 'Mars', fuel: 6, x: 343, radius: 10, base: '#ce7d60', patches: ['#e8ad83','#9a5049','#743d42']},
+  {name: 'Jupiter', fuel: 10, x: 443, radius: 28, base: '#d2ad8c', patches: ['#f4d9ae','#aa7865','#805b54']},
+  {name: 'Saturn', fuel: 14, x: 553, radius: 23, base: '#d5bd7b', patches: ['#f4e1a3','#ac9360','#82744e']},
+  {name: 'Uranus', fuel: 18, x: 653, radius: 16, base: '#86c9cb', patches: ['#b4e7e4','#6da4b6','#4b7b97']},
+  {name: 'Neptune', fuel: 22, x: 753, radius: 16, base: '#4f6bd1', patches: ['#7898eb','#354ba6','#29387b']},
+  {name: 'Pluto', fuel: 27, x: 853, radius: 8, base: '#bf939b', patches: ['#f3ceb0','#976e90','#825b79']}
+];
+function rareAirDestination(fuel) {
+  const reached = rareAirStops.filter(stop => stop.fuel !== null && fuel >= stop.fuel);
+  return reached[reached.length - 1];
+}
+
 const rareAirAliases = {
   aeroplane: 'airplane', plane: 'airplane', bicycle: 'bike', puppy: 'dog',
   kitten: 'cat', starfish: 'sea star', killerwhale: 'orca', 'bathing suit': 'swimsuit',
@@ -9,7 +27,7 @@ const rareAirAliases = {
   colouringpencil: 'colored pencil', tv: 'television',
   'e book': 'ebook', cellphone: 'phone', 'cell phone': 'phone', 'mobile phone': 'phone',
   'ice cream': 'ice cream', 'flip flop': 'flip flops', 'sea lion': 'sea lion',
-  bunnies: 'rabbit', bunny: 'rabbit', 'guinea pigs': 'guinea pig',
+  puppies: 'dog', bunnies: 'rabbit', bunny: 'rabbit', 'guinea pigs': 'guinea pig',
   'colouring pencil': 'colored pencil', 'colour pencil': 'colored pencil',
   'color pencil': 'colored pencil', 'colouring book': 'coloring book',
   grey: 'gray', 'polar bear': 'polar bear', 'fire truck': 'fire engine',
@@ -51,10 +69,17 @@ function rareAirForms(key) {
   return [...new Set(forms.map(form => rareAirAliasKeys[form] || form))];
 }
 
+function rareAirScore(word) {
+  const frequencies = rareAirForms(rareAirKey(word)).map(form => rareAirFrequency[form])
+    .filter(value => value && value[0] > 0).sort((a, b) => b[0] - a[0]);
+  if (!frequencies.length) return {fuel: 1, zipf: null, estimated: false};
+  const [zipf, estimated] = frequencies[0];
+  return {fuel: Math.max(1, Math.min(RARE_AIR_MAX_FUEL, Math.round(7.5 - zipf))),
+    zipf, estimated: Boolean(estimated)};
+}
+
 function rareAirAnswers(id) {
-  const [, familiar, lessObvious] = rareAirQuestions[id];
-  return [familiar, lessObvious].flatMap((group, tier) =>
-    group.split('|').map(word => ({word, fuel: tier ? 4 : 2})));
+  return rareAirQuestions[id][1].split('|').map(word => ({word, ...rareAirScore(word)}));
 }
 
 function rareAirDistance(a, b) {
