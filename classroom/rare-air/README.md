@@ -1,6 +1,6 @@
 # Rare Air classroom setup
 
-The public [Rare Air game](https://wpr-creator.github.io/ocs-elem/rare-air/) uses generated call signs and four selectable falcon pilots. It runs without sign-in, saves, or connections to the classroom deployment. GitHub Pages serves the `dist` folder. The Apps Script classroom source is outside that folder and contains no classroom records.
+The public [Rare Air game](https://wpr-creator.github.io/ocs-elem/rare-air/) uses generated call signs and four selectable animal astronauts. It runs without sign-in, saves, or connections to the classroom deployment. GitHub Pages serves the `dist` folder. The Apps Script classroom source is outside that folder and contains no classroom records.
 
 ## Prepare a fictional trial
 

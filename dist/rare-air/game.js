@@ -24,12 +24,25 @@
     D:'#12192e', G:'#ffce64', R:'#f5839d', O:'#ef8557', Y:'#ffda85'};
 
   const pilots = [
-    {name: 'Rusty Falcon', feathers: '#c38362', beak: '#ffce64', trim: '#f5839d'},
-    {name: 'Mint Falcon', feathers: '#88f3c1', beak: '#ffe274', trim: '#64b4de'},
-    {name: 'Berry Falcon', feathers: '#fda3d4', beak: '#ffc78b', trim: '#b091f4'},
-    {name: 'Sky Falcon', feathers: '#a6dfff', beak: '#ffcf84', trim: '#eda270'}
+    {name: 'Captain Falcon', trim: '#f5839d', fur: '#c38362', face: '#ffce64',
+      pixels: ['..FFF...', '.FFFFF..', '.FFDF...', '.FFFFSS.', '..FFFF..', '...F....']},
+    {name: 'Commander Owl', trim: '#b091f4', fur: '#e1a482', face: '#ffe7bc',
+      pixels: ['.F...F..', '.FFFFF..', '.SDSDS..', '.SSFSS..', '..FFF...', '...F....']},
+    {name: 'Major Frog', trim: '#64b4de', fur: '#88f3a9', face: '#e4f889',
+      pixels: ['........', '.FF.FF..', '.FD.FD..', '.FFFFF..', '.SSSSS..', '..FFF...']},
+    {name: 'Cadet Raccoon', trim: '#eda270', fur: '#a6afcb', face: '#eee7e2',
+      pixels: ['.F...F..', '.SFFFS..', '.FDFDF..', '.SDFDS..', '..SSS...', '...D....']}
   ];
   let pilot = pilots[0];
+
+  function drawPilot(context, option, x, y, scale) {
+    const colors = {F: option.fur, S: option.face, D: '#12192e'};
+    option.pixels.forEach((row, r) => [...row].forEach((pixel, c) => {
+      if (pixel === '.') return;
+      context.fillStyle = colors[pixel];
+      context.fillRect(x + c * scale, y + r * scale, scale, scale);
+    }));
+  }
 
   function stars() {
     for (let i = 1; i < 77; i++) {
@@ -63,9 +76,10 @@
     const y = Math.round(36 - Math.sin(Math.min(distance, RARE_AIR_GOAL) / RARE_AIR_GOAL * Math.PI) * 16);
     sprite.forEach((row, r) => [...row].forEach((pixel, c) => {
       if (pixel === '.') return;
-      ctx.fillStyle = {H: pilot.feathers, G: pilot.beak, R: pilot.trim}[pixel] || palette[pixel];
+      ctx.fillStyle = pixel === 'R' ? pilot.trim : 'HGD'.includes(pixel) ? palette.B : palette[pixel];
       ctx.fillRect(x + c * 2, y + r * 2, 2, 2);
     }));
+    drawPilot(ctx, pilot, x + 20, y + 8, 1);
   }
 
   let animation = 0;
@@ -198,7 +212,7 @@
     result.hidden = false;
     byId('finish-title').textContent = fuel >= RARE_AIR_GOAL ? 'You reached Pluto!' : 'Flight complete!';
     byId('finish-text').textContent = fuel >= RARE_AIR_GOAL
-      ? `Your falcon made it with ${fuel} fuel.`
+      ? `Your astronaut made it with ${fuel} fuel.`
       : `You earned ${fuel} fuel. Try some less common words on your next flight!`;
     byId('finish-title').focus();
     saveStatus.textContent = '';
@@ -207,7 +221,6 @@
 
   start.addEventListener('click', () => requestLaunch(start, byId('practice-note')));
   again.addEventListener('click', () => {
-    if (classroomMode) return requestLaunch(again, saveStatus);
     byId('fuel').value = 0;
     byId('fuel-label').textContent = '0 of 18 fuel';
     animate(0, 0);
@@ -241,31 +254,38 @@
       byId('call-sign').textContent = callSign;
       byId('mode').textContent = callSign;
     }
-    const buttons = pilots.map(option => {
-      const button = document.createElement('button');
-      const icon = document.createElement('span');
-      icon.className = 'pilot-icon';
-      icon.style.setProperty('--pilot', option.feathers);
-      icon.setAttribute('aria-hidden', 'true');
-      button.type = 'button';
-      button.className = 'pilot quiet-button';
-      button.append(icon, option.name);
-      button.setAttribute('aria-pressed', String(option === pilot));
-      button.addEventListener('click', () => {
-        pilot = option;
-        buttons.forEach((choice, index) => choice.setAttribute('aria-pressed', String(pilots[index] === pilot)));
-        draw(0);
-      });
-      byId('pilots').append(button);
-      return button;
-    });
     byId('shuffle').addEventListener('click', newName);
     newName();
   } else {
-    byId('crew').hidden = true;
+    byId('call-sign-controls').hidden = true;
     byId('mode').textContent = 'Classroom flight';
     byId('home').hidden = true;
     byId('practice-note').textContent = 'Your teacher can see your completed flights.';
   }
+  const buttons = pilots.map(option => {
+    const button = document.createElement('button');
+    const icon = document.createElement('canvas');
+    icon.className = 'pilot-icon';
+    icon.width = icon.height = 32;
+    icon.setAttribute('aria-hidden', 'true');
+    const iconContext = icon.getContext('2d');
+    iconContext.fillStyle = '#356084';
+    iconContext.fillRect(4, 3, 24, 25);
+    drawPilot(iconContext, option, 5, 5, 3);
+    iconContext.strokeStyle = '#e8f4ff';
+    iconContext.lineWidth = 3;
+    iconContext.strokeRect(4, 3, 24, 25);
+    button.type = 'button';
+    button.className = 'pilot quiet-button';
+    button.append(icon, option.name);
+    button.setAttribute('aria-pressed', String(option === pilot));
+    button.addEventListener('click', () => {
+      pilot = option;
+      buttons.forEach((choice, index) => choice.setAttribute('aria-pressed', String(pilots[index] === pilot)));
+      draw(0);
+    });
+    byId('pilots').append(button);
+    return button;
+  });
   draw(0);
 })();

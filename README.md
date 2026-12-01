@@ -59,4 +59,4 @@ See [AUDIT.md](AUDIT.md) for scoring, interaction, and verification details. Stu
 
 ## Rare Air
 
-[Play Rare Air](https://wpr-creator.github.io/ocs-elem/rare-air/), a six-question word game with a pixel falcon rocket, funny call signs, and selectable pilots. The public game is anonymous. The separate [classroom setup](classroom/rare-air/README.md) packages the same game for a school-restricted Apps Script deployment and a teacher-only Google Sheet.
+[Play Rare Air](https://wpr-creator.github.io/ocs-elem/rare-air/), a six-question word game with a pixel falcon rocket, funny call signs, and selectable animal astronauts. The public game is anonymous. The separate [classroom setup](classroom/rare-air/README.md) packages the same game for a school-restricted Apps Script deployment and a teacher-only Google Sheet.

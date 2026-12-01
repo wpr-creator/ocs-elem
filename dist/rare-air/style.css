@@ -64,5 +64,4 @@ fieldset { margin: 0; border: 1px solid var(--line); border-radius: 12px; paddin
 legend { padding: 0 .3rem; font-weight: 800; }
 .pilot { display: inline-flex; align-items: center; gap: .45rem; }
 .pilot[aria-pressed="true"] { border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint); }
-.pilot-icon { display: inline-block; width: 25px; height: 25px; background: var(--pilot); clip-path: polygon(0 20%, 20% 20%, 20% 0, 60% 0, 60% 20%, 80% 20%, 80% 40%, 100% 40%, 100% 60%, 80% 60%, 80% 80%, 60% 80%, 60% 100%, 20% 100%, 20% 80%, 0 80%); }
-.pilot-icon::after { content: ""; display: block; background: #12192e; width: 5px; height: 5px; margin: 6px 0 0 13px; }
+.pilot-icon { width: 32px; height: 32px; }
