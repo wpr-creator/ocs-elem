@@ -1,0 +1,27 @@
+/* Each bank lists familiar answers first, then less obvious answers. */
+const rareAirQuestions = [
+  ['Name a pet that could live in a home.', 'dog|cat|fish|hamster|rabbit|bird', 'guinea pig|gerbil|parakeet|gecko|turtle|ferret|chinchilla|bearded dragon'],
+  ['Name an animal that lives in the ocean.', 'fish|shark|whale|dolphin|octopus|crab|sea turtle|jellyfish', 'seahorse|eel|squid|seal|walrus|lobster|clam|sea star|orca|stingray|manatee|shrimp|pufferfish|coral|sea otter|swordfish|tuna'],
+  ['Name a fruit with seeds you can see when you eat or cut it.', 'apple|orange|watermelon|lemon|pear|strawberry|grape', 'kiwi|papaya|pomegranate|passion fruit|cantaloupe|guava|dragon fruit|lime|cucumber|tomato|raspberry|blackberry|fig'],
+  ['Name something people wear on their feet.', 'shoes|socks|boots|sandals', 'slippers|cleats|skates|flippers|snowshoes|flip flops|moccasins|sneakers|leg warmers|ballet shoes|swim fins'],
+  ['Name something you could use to make a picture.', 'pencil|crayon|marker|paint|pen|colored pencil', 'chalk|charcoal|pastel|ink|watercolor|collage|stencil|stamp|camera|tablet|paintbrush|sponge|finger|glue|paper'],
+  ['Name a food you could put on a sandwich.', 'cheese|ham|turkey|lettuce|tomato|peanut butter|jelly', 'cucumber|avocado|hummus|mustard|pickles|tuna|sprouts|egg|bacon|chicken|salami|mayonnaise|onion|spinach|roast beef|tofu|butter|jam|bread'],
+  ['Name something people ride to get to another place.', 'car|bus|bike|train|airplane|boat|scooter', 'subway|ferry|helicopter|horse|skateboard|sled|canoe|kayak|gondola|motorcycle|van|truck|taxi|skis|skates|rocket|camel|ship'],
+  ['Name an animal you might see on a farm.', 'cow|pig|chicken|horse|sheep|goat|duck|dog|cat', 'llama|alpaca|donkey|turkey|goose|bee|rabbit|mule|quail|rooster|hen|pony|barn owl'],
+  ['Name something you might pack for a day at the beach.', 'towel|sunscreen|swimsuit|water|bucket|shovel|hat|snack', 'goggles|umbrella|cooler|kite|flip flops|rash guard|sunglasses|volleyball|boogie board|sand toys|blanket|chair|life jacket|sandals|surfboard'],
+  ['Name something that makes its own light.', 'sun|star|lamp|flashlight|candle|fire|light bulb', 'firefly|lightning|lantern|glow stick|headlight|phone|screen|campfire|night light|traffic light|spark|laser|television|tv|lava'],
+  ['Name a musical instrument someone can play.', 'piano|guitar|drum|violin|flute|trumpet', 'cello|ukulele|tuba|harp|xylophone|clarinet|harmonica|tambourine|banjo|oboe|trombone|saxophone|triangle|maracas|recorder|accordion|bass|cymbals'],
+  ['Name something you might see in a park.', 'tree|grass|bench|swing|slide|flowers|playground|dog|bird', 'fountain|picnic table|squirrel|duck|pond|statue|bike rack|monkey bars|trail|butterfly|trash can|basketball hoop|sandbox|bridge|restroom|kite|path'],
+  ['Name a bird that can fly.', 'pigeon|eagle|owl|crow|sparrow|duck|parrot', 'falcon|hawk|hummingbird|heron|pelican|robin|finch|goose|woodpecker|seagull|raven|flamingo|albatross|stork|crane|toucan|blue jay|vulture'],
+  ['Name something you can use to tell the time.', 'clock|watch|phone', 'sundial|hourglass|timer|computer|tablet|stopwatch|alarm clock|oven|microwave|radio|smartwatch'],
+  ['Name a food people often eat for breakfast.', 'eggs|toast|cereal|pancakes|waffles|oatmeal|yogurt', 'muffin|bagel|granola|hash browns|breakfast burrito|smoothie|congee|tamale|fruit|banana|bacon|sausage|croissant|chilaquiles|rice|porridge|tortilla'],
+  ['Name something you could build with snow.', 'snowman|snowball|snow fort', 'igloo|snow sculpture|snow castle|snow wall|snow maze|snow ramp|snow chair|snow house|snow tunnel'],
+  ['Name something you can find in a kitchen.', 'fridge|oven|stove|sink|table|plate|cup|spoon|fork|food', 'whisk|colander|spatula|blender|measuring cup|rolling pin|kettle|grater|toaster|microwave|cutting board|ladle|pot|pan|refrigerator|frying pan|dishwasher'],
+  ['Name a place where people borrow or read books.', 'library|school|classroom|home', 'bookstore|bookshop|bookmobile|reading nook|little free library|park|bedroom|living room|bus|train|book club|cafe'],
+  ['Name an animal that has a shell.', 'turtle|snail|crab|clam', 'tortoise|oyster|mussel|lobster|hermit crab|scallop|nautilus|abalone|crawfish|shrimp'],
+  ['Name something used in a sport or playground game.', 'ball|bat|glove|racket|net|jump rope|helmet', 'puck|skateboard|frisbee|hula hoop|goal|cone|shin guards|goggles|whistle|paddle|cleats|bow|hockey stick|beanbag|chalk|basketball|football|soccer ball'],
+  ['Name a way water can fall from the sky.', 'rain|snow|hail', 'sleet|drizzle|freezing rain|snowflakes|raindrops|flurries|ice pellets'],
+  ['Name an insect you might see outside.', 'ant|bee|butterfly|fly|ladybug|mosquito', 'dragonfly|beetle|moth|grasshopper|cricket|wasp|firefly|cicada|earwig|termite|aphid|gnat|cockroach|praying mantis|damselfly'],
+  ['Name something a person can read.', 'book|sign|letter|magazine|newspaper|menu', 'recipe|map|comic|poem|label|directions|note|poster|text message|email|comic book|ebook|screen|calendar|song lyrics'],
+  ['Name something often made of wood.', 'chair|table|door|pencil|fence|desk', 'bookshelf|shelf|chopsticks|cutting board|birdhouse|wooden spoon|cabin|violin|guitar|bench|tree house|crate|ladder|bed|ruler|toothpick|popsicle stick']
+];

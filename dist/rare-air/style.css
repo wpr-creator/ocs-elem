@@ -1,0 +1,68 @@
+@font-face {
+  font-family: Manrope;
+  src: url('../fonts/manrope-variable.woff2') format('woff2');
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  font-family: Manrope, system-ui, sans-serif;
+  background: #0d132b;
+  color: #f8f4ff;
+  --muted: #c0c9ee;
+  --mint: #a3f5d2;
+  --line: #3e507d;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: radial-gradient(ellipse at 50% 0, #262950, transparent 70%); min-height: 100vh; }
+main { max-width: 850px; margin: auto; padding: 0 clamp(12px, 4vw, 34px) 2rem; }
+.top { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 12px; }
+.top a, .top span { color: var(--muted); font-size: .88rem; font-weight: 750; }
+.top a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: .24em; }
+.top span { margin-left: auto; }
+.mission { overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #141d3e; }
+.masthead { padding: clamp(16px, 3vw, 24px) clamp(16px, 4vw, 30px) 0; }
+h1 { margin: 0; font-size: clamp(2.35rem, 8vw, 4.7rem); line-height: .96; font-weight: 800; letter-spacing: -.065em; }
+h1 span { color: #ffcf84; padding-left: .045em; }
+.masthead p { margin: .65rem 0 .15rem; color: var(--muted); font-weight: 700; }
+canvas { display: block; width: 100%; height: clamp(88px, 20vw, 166px); image-rendering: pixelated; }
+.route { display: flex; gap: 12px; align-items: center; padding: 0 clamp(16px, 4vw, 30px); font-weight: 800; }
+progress { flex: 1; min-width: 0; height: 12px; border: 0; border-radius: 10px; background: #364371; accent-color: var(--mint); appearance: none; }
+progress::-webkit-progress-bar { background: #364371; border-radius: 10px; }
+progress::-webkit-progress-value { background: var(--mint); border-radius: 10px; }
+progress::-moz-progress-bar { background: var(--mint); border-radius: 10px; }
+.fuel-label { text-align: center; margin: .45rem 0 .8rem; color: var(--muted); font-size: .9rem; font-weight: 800; }
+.console { margin-top: 13px; background: #182348; border: 1px solid var(--line); border-radius: 20px; padding: clamp(15px, 4vw, 28px); }
+h2 { margin: 0 0 .55rem; font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.2; }
+p { line-height: 1.55; }
+#welcome p { max-width: 54ch; }
+.quiet, #turn, #save-status { color: var(--muted); }
+#save-status:empty, #feedback:empty { display: none; }
+.actions, .turn-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.turn-line { justify-content: space-between; margin-bottom: .4rem; }
+#turn { margin: 0; font-weight: 800; }
+label { display: block; margin: .85rem 0 .35rem; font-weight: 800; }
+button, input { font: inherit; min-height: 46px; border-radius: 9px; }
+button { font-weight: 800; padding: .55rem 1rem; color: #122337; background: var(--mint); border: 1px solid transparent; cursor: pointer; }
+button:hover { background: #c7ffe7; }
+button:disabled { opacity: .7; cursor: default; }
+.quiet-button { color: #f8f4ff; background: #27365e; border-color: #52628d; }
+.quiet-button:hover { background: #374879; }
+input { min-width: 0; width: 12rem; flex: 1; border: 1px solid #8192bd; padding: .55rem .75rem; background: #101833; color: #fff; }
+:focus-visible { outline: 3px solid #ffcf84; outline-offset: 3px; }
+#answer-form { margin-bottom: .75rem; }
+#feedback { margin: .5rem 0; font-weight: 750; }
+#choices { margin-bottom: .7rem; }
+
+.crew { margin: 0 0 1rem; }
+.call-sign { margin-bottom: .55rem; }
+#call-sign { margin: 0; font-weight: 800; color: #ffda85; }
+fieldset { margin: 0; border: 1px solid var(--line); border-radius: 12px; padding: .5rem .65rem .65rem; min-width: 0; }
+legend { padding: 0 .3rem; font-weight: 800; }
+.pilot { display: inline-flex; align-items: center; gap: .45rem; }
+.pilot[aria-pressed="true"] { border-color: var(--mint); box-shadow: inset 0 0 0 1px var(--mint); }
+.pilot-icon { display: inline-block; width: 25px; height: 25px; background: var(--pilot); clip-path: polygon(0 20%, 20% 20%, 20% 0, 60% 0, 60% 20%, 80% 20%, 80% 40%, 100% 40%, 100% 60%, 80% 60%, 80% 80%, 60% 80%, 60% 100%, 20% 100%, 20% 80%, 0 80%); }
+.pilot-icon::after { content: ""; display: block; background: #12192e; width: 5px; height: 5px; margin: 6px 0 0 13px; }

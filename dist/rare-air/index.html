@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101833">
+  <meta name="description" content="Find less obvious answers and fly a falcon's rocket from Earth to Pluto.">
+  <title>Rare Air | OCS Elementary</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="questions.js"></script>
+  <script defer src="rules.js"></script>
+  <script defer src="game.js"></script>
+</head>
+<body>
+  <main>
+    <header class="top">
+      <a id="home" href="../" target="_top">OCS Elementary</a>
+      <span id="mode">Practice flight</span>
+    </header>
+    <section class="mission" aria-labelledby="title">
+      <div class="masthead">
+        <h1 id="title">RARE AIR<span>.</span></h1>
+        <p>Find words. Fuel your rocket.</p>
+      </div>
+      <canvas id="flight" width="416" height="96" aria-hidden="true"></canvas>
+      <div class="route">
+        <span>Earth</span>
+        <progress id="fuel" value="0" max="18" aria-label="Fuel toward Pluto"></progress>
+        <span>Pluto</span>
+      </div>
+      <p class="fuel-label" id="fuel-label">0 of 18 fuel</p>
+    </section>
+
+    <section class="console" aria-label="Flight controls">
+      <div id="welcome">
+        <h2>Ready for launch?</h2>
+        <p id="intro">Play six questions. A common answer adds <strong>2 fuel</strong>. A less common answer adds <strong>4 fuel</strong>. Reach 18 to land on Pluto!</p>
+        <p id="practice-note" class="quiet">Practice is anonymous. Nothing is saved.</p>
+        <div id="crew" class="crew">
+          <div class="actions call-sign">
+            <p id="call-sign" role="status"></p>
+            <button id="shuffle" class="quiet-button" type="button">New funny name</button>
+          </div>
+          <fieldset>
+            <legend>Choose a pilot</legend>
+            <div class="actions" id="pilots"></div>
+          </fieldset>
+        </div>
+        <button id="start" type="button">Launch</button>
+      </div>
+      <div id="play" hidden>
+        <div class="turn-line"><p id="turn"></p><button id="listen" class="quiet-button" type="button" hidden>Read question</button></div>
+        <h2 id="question" tabindex="-1"></h2>
+        <form id="answer-form">
+          <label for="answer">Your answer</label>
+          <div class="actions">
+            <input id="answer" type="text" maxlength="45" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required>
+            <button type="submit">Check</button>
+          </div>
+        </form>
+        <p id="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+        <div id="choices" class="actions" aria-label="Spelling choices" hidden></div>
+        <div class="actions">
+          <button id="skip" class="quiet-button" type="button">Skip question</button>
+          <button id="next" type="button" hidden>Next question</button>
+        </div>
+      </div>
+      <div id="result" hidden>
+        <h2 id="finish-title" tabindex="-1"></h2>
+        <p id="finish-text"></p>
+        <p id="save-status" role="status"></p>
+        <div class="actions">
+          <button id="again" type="button">Fly again</button>
+          <button id="retry" type="button" hidden>Retry save</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

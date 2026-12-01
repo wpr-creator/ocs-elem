@@ -1,0 +1,31 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
+const output = process.argv[2];
+if (!output || fs.existsSync(output)) {
+  throw new Error('Pass the path to a new, empty output folder outside the repository.');
+}
+const repository = path.resolve(__dirname, '../..');
+const destination = path.resolve(output);
+if (destination === repository || destination.startsWith(repository + path.sep)) {
+  throw new Error('Package outside the repository.');
+}
+const game = path.join(repository, 'dist/rare-air');
+const read = name => fs.readFileSync(path.join(game, name), 'utf8');
+const getFont = () => fs.readFileSync(path.join(game, '../fonts/manrope-variable.woff2')).toString('base64');
+
+const scripts = ['questions.js', 'rules.js', 'game.js'];
+const style = read('style.css').replace('../fonts/manrope-variable.woff2', 'data:font/woff2;base64,' + getFont());
+const html = read('index.html')
+  .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + style + '</style>')
+  .replace(/\s*<script defer src="[^"]+"><\/script>/g, '')
+  .replace('</body>', () => '<script>const RARE_AIR_CLASSROOM = true;</script>\n' +
+    scripts.map(name => '<script>\n' + read(name) + '\n</script>').join('\n') + '\n</body>');
+
+fs.mkdirSync(destination, {recursive: true});
+fs.writeFileSync(path.join(destination, 'Index.html'), html);
+fs.writeFileSync(path.join(destination, 'RareAirRules.gs'), scripts.slice(0, 2).map(read).join('\n'));
+for (const name of ['Code.gs', 'appsscript.json']) {
+  fs.copyFileSync(path.join(__dirname, name), path.join(destination, name));
+}
+fs.copyFileSync(path.join(game, '../fonts/manrope-OFL.txt'), path.join(destination, 'manrope-OFL.txt'));
