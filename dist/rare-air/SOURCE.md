@@ -56,3 +56,12 @@ The real class roster, existing class link, teacher PIN, Sheet ID and restricted
 in the existing deployment/Sheet and are not included here. No additional Google scopes needed.
 
 Verification: `node --test tests/*.test.cjs`; `node classroom/rare-air/pack.cjs <new-external-folder>`.
+
+## Interface typography and assets
+
+Rare Air uses locally hosted Fredoka for display text and pilot names, and Nunito Sans for
+reading and controls. Fredoka is sourced from google/fonts/ofl/fredoka; both font licenses
+are retained in dist/fonts. Apps Script packaging embeds these same fonts in the existing
+single-file deployment so the classroom view has no external font dependency. Pixel pilot
+artwork remains code-drawn; native button semantics, full pilot names for assistive
+technology, focus indicators, touch targets, and reduced-motion behavior are preserved.

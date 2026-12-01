@@ -25,21 +25,23 @@
 
     <section class="console" aria-label="Flight controls">
       <div id="welcome">
-        <h2>Ready for launch?</h2>
+        <h2>Choose your flight crew.</h2>
         <div id="intro" class="launch-guide"><span><strong>7</strong> questions</span><span>Rarer words = more fuel</span><span>Pluto: <strong>27 fuel</strong></span></div>
-        <p class="champion-guide">Reach Pluto in six. Earn 5 fuel on question 7 to fly beyond!</p>
+        <p class="champion-guide">Reach Pluto in six. A 5-fuel finale takes you beyond.</p>
         <p id="practice-note" class="quiet" role="status"></p>
         <div id="crew" class="crew">
-          <div id="call-sign-controls" class="actions call-sign">
-            <p id="call-sign" role="status"></p>
-            <button id="shuffle" class="quiet-button" type="button">New funny name</button>
-          </div>
           <fieldset>
-            <legend>Choose an animal astronaut</legend>
+            <legend>Pick your pilot</legend>
             <div class="actions" id="pilots"></div>
           </fieldset>
         </div>
-        <button id="start" type="button">Launch</button>
+        <div class="launch-footer">
+          <div id="call-sign-controls" class="call-sign">
+            <span class="call-sign-label">YOUR CALL SIGN</span>
+            <div class="call-sign-name"><p id="call-sign" role="status"></p><button id="shuffle" class="quiet-button" type="button" aria-label="New funny name" title="New funny name"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h3c4 0 4 10 8 10h3M16 4l3 3-3 3M5 17h3c1 0 2-1 3-3m2-4c1-2 2-3 3-3h3M16 14l3 3-3 3"/></svg></button></div>
+          </div>
+          <button id="start" type="button"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M8 15c-1-5 3-10 11-11 0 8-5 12-10 11Zm1 0-3 3m1-8-3 2v5l4-1m7-1-1 5H9l2-4"/><circle cx="14" cy="9" r="2"/></svg><span>Launch</span></button>
+        </div>
       </div>
       <div id="play" hidden>
         <div class="turn-line"><p id="turn"></p><button id="listen" class="quiet-button" type="button" hidden>Read question</button></div>

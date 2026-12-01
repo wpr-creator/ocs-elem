@@ -12,10 +12,13 @@ if (destination === repository || destination.startsWith(repository + path.sep))
 }
 const game = path.join(repository, 'dist/rare-air');
 const read = name => fs.readFileSync(path.join(game, name), 'utf8');
-const getFont = () => fs.readFileSync(path.join(game, '../fonts/manrope-variable.woff2')).toString('base64');
 
 const scripts = ['questions.js', 'frequency.js', 'rules.js', 'game.js'];
-const style = read('style.css').replace('../fonts/manrope-variable.woff2', 'data:font/woff2;base64,' + getFont());
+const style = read('style.css').replace(/url\('\.\.\/fonts\/([^']+)'\)/g, (_, name) => {
+  const mime = name.endsWith('.woff2') ? 'font/woff2' : 'font/ttf';
+  const bytes = fs.readFileSync(path.join(game, '../fonts', name)).toString('base64');
+  return `url('data:${mime};base64,${bytes}')`;
+});
 const html = read('index.html')
   .replace('<link rel="stylesheet" href="style.css">', () => '<style>' + style + '</style>')
   .replace(/\s*<script defer src="[^"]+"><\/script>/g, '')
@@ -43,3 +46,5 @@ const bundled = backend + '\n' + scripts.slice(0, -1).map(read).join('\n') +
 fs.writeFileSync(path.join(destination, 'Bundled.gs'), bundled);
 
 for (const name of ['frequency-NOTICE.md', 'wordfreq-LICENSE.txt']) fs.copyFileSync(path.join(game, name), path.join(destination, name));
+
+for (const name of ['fredoka-OFL.txt', 'nunitosans-OFL.txt']) fs.copyFileSync(path.join(game, '../fonts', name), path.join(destination, name));
