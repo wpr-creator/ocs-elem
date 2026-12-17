@@ -1,6 +1,13 @@
 // Mission Academy - Shared Engine v3
 const TEACHER_CODE = "LAUNCH2024";
 
+// Clear credentials left by the retired publishing panel.
+try {
+  localStorage.removeItem('ocs_elem_teacher_github_token');
+} catch {
+  // Storage can be unavailable in restricted browsers.
+}
+
 // ─── Audio ─────────────────────────────────────────────────────────────────
 const AudioFX = (() => {
   let ctx = null;

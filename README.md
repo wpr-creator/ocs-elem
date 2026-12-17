@@ -31,7 +31,7 @@ The Falcon Express pulls into the platform at the top of the station home. The d
 - [Career Explorer](https://wpr-creator.github.io/ocs-elem/career-explorer/): `dist/career-explorer/`, imported from `wpr-creator/careerexplorer`.
 - [Mission Academy](https://wpr-creator.github.io/ocs-elem/2nd/): `dist/2nd/`, imported from `wpr-creator/2nd`.
 
-Student activities omit resource-hub navigation. Source commit IDs are recorded in each section’s `SOURCE.md`. These are independent copies; changes to the original repositories do not sync automatically. The imported Mission Academy teacher panel writes section settings to `dist/2nd/config.js` in this repository. Existing browser-local student progress retains its original storage keys.
+Student activities omit resource-hub navigation. Source commit IDs are recorded in each section’s `SOURCE.md`. These are independent copies; changes to the original repositories do not sync automatically. Mission Academy reads section settings from `dist/2nd/config.js`. Existing browser-local student progress retains its original storage keys.
 
 ## Purple Door
 
