@@ -12,10 +12,20 @@ class RideTransfer extends CleanupRun {
     this.round = 0;
     this.done = false;
     this.root.innerHTML = `<div class="transfer-pixel">
-      <div class="lunch-call"><h2 tabindex="-1">Match the stop.</h2></div>
+      <div class="lunch-call">
+        <h2 tabindex="-1" aria-describedby="transfer-progress">Match the stop.</h2>
+        <button class="transfer-help" type="button" aria-expanded="false" aria-controls="transfer-guide">How to play</button>
+      </div>
+      <div id="transfer-guide" hidden>
+        Look at the ticket. Choose the stop where it belongs.
+        Tap the stop or drag the ticket there. With a keyboard, use Tab and Enter.
+        Match all 3 tickets to finish the train.
+      </div>
+      <div id="transfer-progress" role="status" aria-atomic="true">0 of 3 matched</div>
       <div class="transfer-desk">
         <button class="transfer-ticket" data-piece="ticket" type="button">
           <canvas width="112" height="70" aria-hidden="true"></canvas>
+          <span></span>
         </button>
         <div class="transfer-platforms">
           ${transferStops.map((stop,i)=>`<button type="button" data-bin="${i}"><span aria-hidden="true">${['01','04','05'][i]}</span>${stop.name}</button>`).join('')}
@@ -27,6 +37,12 @@ class RideTransfer extends CleanupRun {
       </div>
       <p class="lunch-message" role="status"></p>
     </div>`;
+    const help = this.root.querySelector('.transfer-help');
+    const guide = this.root.querySelector('#transfer-guide');
+    help.onclick = () => {
+      guide.hidden = !guide.hidden;
+      help.setAttribute('aria-expanded', String(!guide.hidden));
+    };
     this.ticket = this.root.querySelector('.transfer-ticket');
     this.bindCleanupDrag(this.ticket);
     this.ticket.onclick = () => this.root.querySelector('[data-bin]').focus();
@@ -40,6 +56,7 @@ class RideTransfer extends CleanupRun {
   showTicket() {
     const index = this.queue[this.round];
     this.ticket.setAttribute('aria-label',transferStops[index].label);
+    this.ticket.querySelector('span').textContent = transferStops[index].label;
     paintTransferTicket(this.ticket.querySelector('canvas'),index);
   }
 
@@ -50,7 +67,7 @@ class RideTransfer extends CleanupRun {
   drop(id,target) {
     if (this.done || id !== 'ticket') return;
     const index = this.queue[this.round];
-    const status = this.root.querySelector('[role="status"]');
+    const status = this.root.querySelector('.lunch-message');
     if (Number(target.dataset.bin) !== index) {
       status.textContent = 'Try another stop.';
       return;
@@ -61,6 +78,7 @@ class RideTransfer extends CleanupRun {
     const car = document.createElement('i');
     car.style.setProperty('--car-color',transferStops[index].color);
     cars.append(car);
+    this.root.querySelector('#transfer-progress').textContent = `${cars.children.length} of ${this.queue.length} matched`;
     this.root.querySelector('.transfer-line').setAttribute('aria-label',`${cars.children.length} cars coupled`);
     status.textContent = transferStops[index].feedback;
     boardClack();
@@ -70,6 +88,8 @@ class RideTransfer extends CleanupRun {
         earnStamp('station-match');
         stationBell();
         status.textContent = 'Train complete!';
+        this.root.querySelector('.transfer-help').hidden = true;
+        this.root.querySelector('#transfer-guide').hidden = true;
         this.ticket.hidden = true;
         this.root.querySelector('.transfer-platforms').hidden = true;
         this.root.querySelector('h2').textContent = 'All aboard!';

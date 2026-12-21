@@ -177,3 +177,18 @@
 }
 @keyframes transfer-couple { from { transform: translateX(-14px); opacity: 0; } }
 .transfer-exit { margin: 0 11px 11px; }
+
+.transfer-pixel .lunch-call { flex-wrap: wrap; }
+.transfer-help {
+  min-height: 44px; padding: 6px 12px; border: 2px solid #a6824b; border-radius: 6px;
+  background: #f5d483; color: #23342b; font: 800 16px/1.25 'DM Sans',sans-serif; cursor: pointer;
+}
+.transfer-help[aria-expanded="true"] { background: #fff0c2; }
+#transfer-guide, #transfer-progress, .transfer-ticket span {
+  padding: 7px 12px; font: 700 16px/1.4 'DM Sans',sans-serif;
+}
+#transfer-guide { background: #fff0c2; color: #23342b; text-align: left; }
+#transfer-progress { text-align: center; }
+.transfer-ticket span { display: block; padding: 5px; color: #23342b; background: #fff0c2; }
+.transfer-platforms button { font-size: 16px; padding: 5px 10px; }
+.transfer-pixel button:focus-visible { outline: 3px solid white; outline-offset: 1px; box-shadow: 0 0 0 6px #173b3b; }
