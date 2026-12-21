@@ -180,13 +180,21 @@
   showDailyGame(todayGame());
 
 
+  function clearHints() {
+    choices.replaceChildren();
+    choices.hidden = true;
+    feedback.textContent = '';
+  }
+
+  answer.addEventListener('input', clearHints);
+
   function showTurn() {
     tries = 0;
     waitingForNext = false;
     form.hidden = skip.hidden = false;
-    next.hidden = choices.hidden = true;
-    answer.value = feedback.textContent = '';
-    choices.replaceChildren();
+    next.hidden = true;
+    answer.value = '';
+    clearHints();
     byId('turn').textContent = `Question ${responses.length + 1} of ${RARE_AIR_TURNS}`;
     if (responses.length === RARE_AIR_PLUTO_TURNS) {
       byId('turn').textContent = fuel >= RARE_AIR_GOAL ? 'Champion question · 7 of 7' : 'Final question · 7 of 7';
@@ -254,8 +262,7 @@
   form.addEventListener('submit', event => {
     event.preventDefault();
     if (waitingForNext) return;
-    choices.replaceChildren();
-    choices.hidden = true;
+    clearHints();
     const id = route[responses.length];
     const checked = rareAirCheck(id, answer.value);
     if (checked.match) return commit(checked.match);
@@ -387,7 +394,16 @@
   });
   retry.addEventListener('click', saveFlight);
   next.addEventListener('click', () => responses.length === RARE_AIR_TURNS ? finish() : showTurn());
-  skip.addEventListener('click', () => commit(null, 'Question skipped. Ready for the next step?'));
+  const skipDialog = byId('skip-dialog');
+  skip.addEventListener('click', () => skipDialog.showModal());
+  byId('keep-trying').addEventListener('click', () => {
+    skipDialog.close();
+    answer.focus();
+  });
+  byId('confirm-skip').addEventListener('click', () => {
+    skipDialog.close();
+    commit(null, 'Question skipped. Ready for the next step?');
+  });
   if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
     const listen = byId('listen');
     listen.hidden = false;

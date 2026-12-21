@@ -55,7 +55,15 @@
         <p id="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
         <div id="choices" class="actions" aria-label="Spelling choices" hidden></div>
         <div class="actions">
-          <button id="skip" class="quiet-button" type="button">Skip question</button>
+          <button id="skip" aria-haspopup="dialog" class="quiet-button" type="button">Skip question</button>
+          <dialog id="skip-dialog" aria-labelledby="skip-title" aria-describedby="skip-note">
+            <h2 id="skip-title">Skip this question?</h2>
+            <p id="skip-note">You’ll get 0 fuel for this question.</p>
+            <div class="actions">
+              <button id="keep-trying" type="button" autofocus>Keep trying</button>
+              <button id="confirm-skip" type="button" class="quiet-button">Yes, skip</button>
+            </div>
+          </dialog>
           <button id="next" type="button" hidden>Next question</button>
         </div>
       </div>
