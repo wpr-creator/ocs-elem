@@ -13,7 +13,7 @@ class RideTransfer extends CleanupRun {
     this.done = false;
     this.root.innerHTML = `<div class="transfer-pixel">
       <div class="lunch-call">
-        <h2 tabindex="-1" aria-describedby="transfer-progress">Match the stop.</h2>
+        <h2 tabindex="-1" aria-describedby="transfer-progress">Choose the stop for this ticket.</h2>
         <button class="transfer-help" type="button" aria-expanded="false" aria-controls="transfer-guide">How to play</button>
       </div>
       <div id="transfer-guide" hidden>
@@ -102,6 +102,7 @@ class RideTransfer extends CleanupRun {
         return;
       }
       target.classList.remove('transfer-hit');
+      status.textContent = '';
       this.done = false;
       this.showTicket();
       this.ticket.focus({preventScroll:true});
