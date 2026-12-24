@@ -127,7 +127,7 @@ function beginFlight(access) {
   const game = currentGame_();
   const round = {id, seed: game.seed, game, started: Date.now(), scoringVersion: RARE_AIR_SCORING_VERSION};
   round.signature = signTicket_(email, round);
-  return round;
+  return {...round, gameUrl: ScriptApp.getService().getUrl()};
 }
 
 function recordFlight(round, responses, access) {

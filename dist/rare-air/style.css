@@ -25,3 +25,5 @@ select{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='ht
 #skip-dialog::backdrop{background:#060e20c9}
 #skip-title{margin:0;font:600 1.6rem/1.2 Fredoka,sans-serif}
 #skip-note{margin:.75rem 0 1.25rem}
+.reload-game{display:inline-flex;align-items:center;min-height:48px;border-radius:100px;padding:.7rem 1.3rem;background:var(--mint);color:#12372d;font-weight:800;text-align:center;text-decoration:none}
+.reload-game:hover{background:#c5ffe3}

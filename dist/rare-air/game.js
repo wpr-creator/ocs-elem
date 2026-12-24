@@ -220,6 +220,31 @@
     showTurn();
   }
 
+  let gameUrl;
+  function offerReload(status, action, unsaved) {
+    status.textContent = unsaved
+      ? 'The game changed. This flight couldn’t be saved. Show your teacher this report before closing it.'
+      : 'The game changed. Reload to start a new flight.';
+    action.hidden = true;
+    if (!gameUrl) {
+      status.textContent += ' Open your class link in a new tab.';
+      return;
+    }
+    // The game runs in an Apps Script frame. Leave the report open in its original tab.
+    const link = document.createElement('a');
+    if (typeof RARE_AIR_CODE_ACCESS !== 'undefined') {
+      status.textContent += ' Use your class code or reopen your class link.';
+    }
+    link.className = 'reload-game';
+    link.href = gameUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Reload game in a new tab';
+    link.setAttribute('aria-describedby', status.id);
+    action.after(link);
+    link.focus();
+  }
+
   function requestLaunch(button, error) {
     if (!classroomMode) { const game = todayGame(); return launch({seed: game.seed, game}); }
     if (!classroom) {
@@ -227,10 +252,11 @@
       return;
     }
     button.disabled = true;
-    classroom.withSuccessHandler(round => {
+    classroom.withSuccessHandler(({gameUrl: url, ...round}) => {
+      gameUrl = url;
       button.disabled = false;
       if (round.scoringVersion !== RARE_AIR_SCORING_VERSION) {
-        error.textContent = 'The game was updated. Reload this page before launching.';
+        offerReload(error, button, false);
         return;
       }
       launch(round);
@@ -292,9 +318,12 @@
       saveStatus.textContent = 'Your teacher can see that you finished.';
       again.disabled = false;
     }).withFailureHandler(error => {
-      saveStatus.textContent = error?.message?.includes('game was updated')
-        ? 'The game was updated. Reload this page and start a new flight.'
-        : 'Your flight could not be saved. Try again or ask your teacher.';
+      if (error?.message?.includes('game was updated')) {
+        again.hidden = true;
+        offerReload(saveStatus, retry, true);
+        return;
+      }
+      saveStatus.textContent = 'Your flight could not be saved. Try again or ask your teacher.';
       retry.hidden = false;
     }).recordFlight(ticket, responses, classAccess || null);
   }
@@ -402,7 +431,7 @@
   });
   byId('confirm-skip').addEventListener('click', () => {
     skipDialog.close();
-    commit(null, 'Question skipped. Ready for the next step?');
+    commit(null, 'Question skipped. 0 fuel.');
   });
   if ('speechSynthesis' in window && 'SpeechSynthesisUtterance' in window) {
     const listen = byId('listen');

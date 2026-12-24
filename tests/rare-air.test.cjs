@@ -46,6 +46,7 @@ test('classroom authorization, score recomputation and exactly-once save using a
   });
   let testDay = '2026-12-01';
   const context = vm.createContext({
+    ScriptApp: {getService: () => ({getUrl: () => 'https://script.google.com/macros/s/example/exec'})},
     CacheService: {getScriptCache: () => ({get: () => null, put() {}})},
     Session: {getActiveUser: () => ({getEmail: () => email})},
     PropertiesService: {getScriptProperties: () => ({getProperty: key => props.get(key)})},
@@ -61,6 +62,7 @@ test('classroom authorization, score recomputation and exactly-once save using a
   const run = code => vm.runInContext(code, context);
   run(rules + '\n' + backend);
   run('const round = beginFlight(); const words = rareAirRoute(round.seed).map(id => rareAirAnswers(id).reduce((best, answer) => answer.fuel > best.fuel ? answer : best).word);');
+  assert.equal(run('round.gameUrl'), 'https://script.google.com/macros/s/example/exec');
   assert.throws(() => run('recordFlight({...round, seed: round.seed + 1}, words)'), /Invalid classroom flight/);
   assert.throws(() => run("recordFlight(round, ['injected', ...words.slice(1)])"), /Invalid classroom answer/);
   email = 'avery.example@ofarrellschool.org';
@@ -216,4 +218,61 @@ test('daily game numbers and seven-question routes are deterministic and advance
   assert.notDeepEqual(route('2026-12-01'), route('2026-12-02'));
   assert.equal(route('2026-12-01').length, 7);
   assert.throws(() => evaluate("rareAirDailyGame('2026-02-31')"), /Invalid game date/);
+});
+
+test('classroom recovery preserves the report and only retries temporary failures', () => {
+  const game = source(['dist/rare-air/game.js']);
+  const block = (from, to) => game.slice(game.indexOf(from), game.indexOf(to, game.indexOf(from)));
+  const gameUrl = 'https://script.google.com/macros/s/example/exec';
+  const responses = Array(7).fill(null);
+  const links = [];
+  const action = () => ({after(link) { links.push(link); }});
+  const classroom = {
+    withSuccessHandler(fn) { this.ok = fn; return this; },
+    withFailureHandler(fn) { this.fail = fn; return this; },
+    beginFlight() {},
+    recordFlight(ticket, answers) {
+      assert.equal(ticket.id, 'original');
+      assert.equal(answers, responses);
+    }
+  };
+  const state = vm.createContext({
+    classroom, classroomMode: true, classAccess: null, responses,
+    RARE_AIR_SCORING_VERSION: 'current', again: action(), retry: action(),
+    saveStatus: {id: 'save-status'}, start: action(), note: {id: 'practice-note'},
+    document: {createElement: () => ({
+      setAttribute(name, value) { this[name] = value; },
+      focus() { this.focused = true; }
+    })}
+  });
+  const run = code => vm.runInContext(code, state);
+  run('let ticket; function launch(round) { ticket = round; }\n' +
+    block('let gameUrl;', 'function commit(') + block('function saveFlight()', 'function renderReport()'));
+  run('requestLaunch(start, note)');
+  classroom.ok({gameUrl, scoringVersion: 'current', id: 'original'});
+  run('saveFlight()');
+  classroom.fail(new Error('Network error'));
+  assert.equal(state.retry.hidden, false);
+  assert.equal(state.again.disabled, true);
+  assert.equal(links.length, 0);
+  run('saveFlight()');
+  classroom.ok();
+  assert.equal(state.again.disabled, false);
+  assert.equal(state.retry.hidden, true);
+  run('saveFlight()');
+  classroom.fail(new Error('The game was updated. Reload and start a new flight.'));
+  assert.equal(state.retry.hidden, true);
+  assert.equal(state.again.hidden, true);
+  assert.match(state.saveStatus.textContent, /couldn’t be saved/);
+  assert.equal(links[0]['aria-describedby'], 'save-status');
+  run('requestLaunch(start, note)');
+  classroom.ok({gameUrl, scoringVersion: 'old'});
+  assert.equal(state.start.hidden, true);
+  assert.equal(links.length, 2);
+  for (const link of links) {
+    assert.equal(link.href, gameUrl);
+    assert.equal(link.target, '_blank');
+    assert.equal(link.focused, true);
+  }
+  assert.match(game, /Question skipped\. 0 fuel\./);
 });
