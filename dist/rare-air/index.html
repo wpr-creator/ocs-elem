@@ -16,7 +16,7 @@
   <main>
     <header class="top">
       <a id="home" href="../" target="_top">OCS Elementary</a>
-      <span id="mode">Practice flight</span>
+      <span id="mode" hidden></span>
     </header>
     <div class="masthead">
         <div class="title-row"><h1 id="title">RARE AIR<span>.</span></h1><p id="daily-game" class="game-number"></p></div>
@@ -25,12 +25,11 @@
 
     <section class="console" aria-label="Flight controls">
       <div id="welcome">
-        <h2>Choose your flight crew.</h2>
+        <h2 id="pilot-title">Pick your pilot</h2>
         <div id="intro" class="launch-guide"><span><strong>7</strong> questions</span><span>Rarer words = more fuel</span></div>
         <p id="practice-note" class="quiet" role="status"></p>
         <div id="crew" class="crew">
-          <fieldset>
-            <legend>Pick your pilot</legend>
+          <fieldset aria-labelledby="pilot-title">
             <div class="actions" id="pilots"></div>
           </fieldset>
         </div>

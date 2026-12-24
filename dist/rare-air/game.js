@@ -53,7 +53,7 @@
     }));
   }
 
-  function stars() {
+  function stars(ctx) {
     for (let i = 1; i < 77; i++) {
       const x = (i * 59 + i * i * 17) % 1000;
       const y = (i * 37 + i * i * 7) % 180;
@@ -62,7 +62,7 @@
     }
   }
 
-  function planet(x, y, radius, base, patches, phase) {
+  function planet(ctx, x, y, radius, base, patches, phase) {
     for (let row = -radius; row <= radius; row++) {
       for (let col = -radius; col <= radius; col++) {
         if (row * row + col * col > radius * radius) continue;
@@ -74,13 +74,16 @@
     }
   }
 
-  function draw(distance) {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  // Paint the fixed pixel art once. Only progress markers and the ship move.
+  const sky = document.createElement('canvas');
+  sky.width = canvas.width;
+  sky.height = canvas.height;
+  function drawSky(ctx) {
     const sunlight = ctx.createRadialGradient(-38, 108, 20, -38, 108, 175);
     sunlight.addColorStop(0, '#ffe49d'); sunlight.addColorStop(.35, '#e9a14488'); sunlight.addColorStop(1, '#e9a14400');
     ctx.fillStyle = sunlight; ctx.fillRect(0, 0, 1000, 180);
-    stars();
-    planet(-42, 108, 97, '#f5ae42', ['#ffe897','#ed803d','#be5a36'], 3);
+    stars(ctx);
+    planet(ctx, -42, 108, 97, '#f5ae42', ['#ffe897','#ed803d','#be5a36'], 3);
     ctx.strokeStyle = '#58759b'; ctx.setLineDash([3, 8]);
     ctx.beginPath(); ctx.moveTo(76, 108); ctx.lineTo(975, 108); ctx.stroke(); ctx.setLineDash([]);
     rareAirStops.forEach((stop, index) => {
@@ -95,13 +98,21 @@
           ctx.fillStyle = [stop.base, ...stop.patches][Math.abs(Math.floor(y / 4)) % 4];
           ctx.fillRect(stop.x - half, 108 + y, half * 2, 1);
         }
-      } else planet(stop.x, 108, stop.radius, stop.base, stop.patches, index * 2);
-      if (stop.fuel !== null && distance >= stop.fuel) {
+      } else planet(ctx, stop.x, 108, stop.radius, stop.base, stop.patches, index * 2);
+    });
+  }
+  drawSky(sky.getContext('2d'));
+  const stops = rareAirStops.filter(stop => stop.fuel !== null);
+
+  function draw(distance) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(sky, 0, 0);
+    stops.forEach(stop => {
+      if (distance >= stop.fuel) {
         ctx.strokeStyle = stop.fuel === 27 ? '#ffcf84' : '#a3f5d2';
         ctx.strokeRect(stop.x - stop.radius - 5, 108 - stop.radius - 5, stop.radius * 2 + 10, stop.radius * 2 + 10);
       }
     });
-    const stops = rareAirStops.filter(stop => stop.fuel !== null);
     const capped = Math.min(distance, RARE_AIR_GOAL);
     let x = stops[0].x;
     for (let i = 1; i < stops.length; i++) {
@@ -141,7 +152,7 @@
   let animation = 0;
   function animate(from, to) {
     cancelAnimationFrame(animation);
-    if (motion.matches) return draw(to);
+    if (from === to || motion.matches) return draw(to);
     const start = performance.now();
     function frame(time) {
       const fraction = Math.min((time - start) / 540, 1);
@@ -165,7 +176,7 @@
   const retry = byId('retry');
   const start = byId('start');
   const saveStatus = byId('save-status');
-  let route, ticket, responses, fuel, tries, waitingForNext;
+  let route, ticket, responses, fuels, fuel, tries, waitingForNext;
   let classAccess;
   let dailyGame;
   function todayGame() {
@@ -209,6 +220,7 @@
     route = rareAirRoute(round.seed);
     byId('mission-map').hidden = false;
     responses = [];
+    fuels = [];
     fuel = 0;
     championFlight = false;
     updateStops(0);
@@ -216,6 +228,7 @@
     byId('fuel-label').textContent = '0 fuel';
     animate(0, 0);
     welcome.hidden = result.hidden = true;
+    if (!classroomMode) byId('mode').hidden = false;
     play.hidden = false;
     showTurn();
   }
@@ -271,8 +284,10 @@
     waitingForNext = true;
     responses.push(match?.word ?? null);
     const oldFuel = fuel;
-    fuel += match?.fuel ?? 0;
-    championFlight = rareAirOutcome(responses.map((word, i) => word ? rareAirCheck(route[i], word).match.fuel : 0)).champion;
+    fuels.push(match?.fuel ?? 0);
+    const outcome = rareAirOutcome(fuels);
+    fuel = outcome.fuel;
+    championFlight = outcome.champion;
     if (fuel !== oldFuel) animate(oldFuel, fuel);
     updateStops(fuel);
     byId('fuel').value = championFlight ? 32 : Math.min(fuel, RARE_AIR_GOAL);
@@ -331,7 +346,7 @@
   function renderReport() {
     const entries = responses.map((word, index) => ({
       word, question: rareAirQuestions[route[index]][0],
-      ...(word ? rareAirScore(word) : {fuel: 0, zipf: null})
+      fuel: fuels[index]
     }));
     byId('report-score').textContent = fuel;
     byId('report-label').textContent = `RARE AIR #${dailyGame.number} / FLIGHT REPORT`;
@@ -419,6 +434,7 @@
     result.hidden = true;
     byId('mission-map').hidden = false;
     welcome.hidden = false;
+    byId('mode').hidden = true;
     start.focus();
   });
   retry.addEventListener('click', saveFlight);
