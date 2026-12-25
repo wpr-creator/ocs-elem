@@ -363,7 +363,7 @@
 
     const ns = 'http://www.w3.org/2000/svg';
     const svg = document.createElementNS(ns, 'svg');
-    svg.setAttribute('viewBox', '0 0 900 190');
+    // Position data proportionally without scaling the text and markers with the plot.
     svg.setAttribute('role', 'img');
     svg.setAttribute('aria-label', 'Fuel earned on each of your seven answers, from zero to five. Each answer is listed below.');
     function shape(tag, attributes, label) {
@@ -373,19 +373,26 @@
       svg.append(element);
       return element;
     }
+    const fuelY = value => `${76 - 66 * value / RARE_AIR_MAX_FUEL}%`;
     for (let value = 0; value <= RARE_AIR_MAX_FUEL; value++) {
-      const y = 145 - value * 24;
-      shape('line', {x1: 50, x2: 870, y1: y, y2: y, class: 'chart-grid'});
-      shape('text', {x: 24, y: y + 5, class: 'chart-label'}, value);
+      const y = fuelY(value);
+      shape('line', {x1: '7%', x2: '97%', y1: y, y2: y, class: 'chart-grid'});
+      shape('text', {x: '3.5%', y, dy: '.35em', class: 'chart-label'}, value);
     }
-    const points = entries.map((entry, index) => [85 + index * (730 / (RARE_AIR_TURNS - 1)), 145 - entry.fuel * 24]);
-    shape('polyline', {points: points.map(point => point.join(',')).join(' '), class: 'chart-trail'});
-    points.forEach(([x, y], index) => {
+    const points = entries.map((entry, index) => ({
+      x: `${12 + 82 * index / (RARE_AIR_TURNS - 1)}%`, y: fuelY(entry.fuel)
+    }));
+    points.forEach(({x, y}, index) => {
+      if (!index) return;
+      const previous = points[index - 1];
+      shape('line', {x1: previous.x, y1: previous.y, x2: x, y2: y, class: 'chart-trail'});
+    });
+    points.forEach(({x, y}, index) => {
       const entry = entries[index];
-      shape('line', {x1: x, x2: x, y1: y, y2: 145, class: 'chart-stem'});
-      shape('rect', {x: x - 6, y: y - 6, width: 12, height: 12,
+      shape('line', {x1: x, x2: x, y1: y, y2: fuelY(0), class: 'chart-stem'});
+      shape('rect', {x, y, transform: 'translate(-5 -5)', width: 10, height: 10,
         class: entry.fuel >= 4 ? 'chart-star rare' : entry.fuel ? 'chart-star' : 'chart-star skipped'});
-      shape('text', {x, y: 174, 'text-anchor': 'middle', class: 'chart-label'}, `Q${index + 1}`);
+      shape('text', {x, y: '94%', class: 'chart-label'}, `Q${index + 1}`);
     });
     byId('report-chart').replaceChildren(svg);
     byId('report-answers').replaceChildren(...entries.map((entry, index) => {
