@@ -56,7 +56,7 @@ function arcadeArt(index) {
 
 function combinedGame(index) {
   if (index === 2 || index === 4) return {name:'Cleanup Express', schools:'Bathroom &amp; Cafeteria', stops:[2,4], Player:CleanupRun};
-  if (index === 3 || index === 8) return {name:'Signal Express', schools:'Playground &amp; PE', stops:[3,8], Player:SignalRun};
+  if (index === 3 || index === 8) return {name:'Signal Express', schools:'Playground &amp;&nbsp;PE', stops:[3,8], Player:SignalRun};
   return null;
 }
 
@@ -69,11 +69,12 @@ function showGameMenu() {
       if (combined && i !== combined.stops[0]) return '';
       const count = combined
         ? combined.stops.filter(stop => passportStamps.has(catalog[stop].id)).length : 0;
-      const stamps = combined ? ` · ${count}/2 stamps` : passportStamps.has(game.id) ? ' · ⭐ Stamp earned' : '';
+      const stamps = combined ? `${count}/2 stamps` : passportStamps.has(game.id) ? '⭐ Stamp earned' : '';
       return `<a class="arcade-card" href="${i === 11 ? '#game/stations' : '#play/' + (i + 1)}">
         <span class="arcade-card-art" aria-hidden="true" style="--scene:url('${arcadeArt(i)}')"></span>
         <strong>${combined?.name || railwayStops[i].name}</strong>
-        <span><b class="platform-number">${i === 11 ? '↔' : String(i + 1).padStart(2, '0')}</b> ${combined?.schools || escapeGame(stops[i]?.name || 'All stations')}${stamps}</span>
+        <span class="card-location"><b class="platform-number">${i === 11 ? '↔' : String(i + 1).padStart(2, '0')}</b> ${combined?.schools || escapeGame(stops[i]?.name || 'All stations')}</span>
+        ${stamps ? `<span class="card-stamps">${stamps}</span>` : ''}
       </a>`;
     }).join('')}</div>
   </section>`;
