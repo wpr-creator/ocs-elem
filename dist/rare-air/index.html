@@ -42,8 +42,11 @@
         </div>
       </div>
       <div id="play" hidden>
-        <div class="turn-line"><p id="turn"></p><button id="listen" class="quiet-button" type="button" hidden>Read question</button></div>
-        <h2 id="question" tabindex="-1"></h2>
+        <p id="turn"></p>
+        <div class="turn-line">
+          <h2 id="question" tabindex="-1" aria-describedby="turn"></h2>
+          <button id="listen" class="quiet-button" type="button" hidden>Read question</button>
+        </div>
         <form id="answer-form">
           <label for="answer">Your answer</label>
           <div class="actions">

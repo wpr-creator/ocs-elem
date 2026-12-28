@@ -177,7 +177,7 @@
   const start = byId('start');
   const saveStatus = byId('save-status');
   let route, ticket, responses, fuels, fuel, tries, waitingForNext;
-  let classAccess;
+  let classAccess, playerSelect;
   let dailyGame;
   function todayGame() {
     const parts = new Intl.DateTimeFormat('en-US', {timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit'}).formatToParts(new Date());
@@ -416,6 +416,7 @@
   }
 
   function finish() {
+    cancelAnimationFrame(animation);
     play.hidden = true;
     result.hidden = false;
     byId('mission-map').hidden = true;
@@ -436,13 +437,21 @@
     byId('fuel').value = 0;
     byId('fuel-label').textContent = '0 fuel';
     championFlight = false;
-    animate(0, 0);
-    updateStops(0);
     result.hidden = true;
     byId('mission-map').hidden = false;
+    animate(0, 0);
+    updateStops(0);
     welcome.hidden = false;
     byId('mode').hidden = true;
-    start.focus();
+    if (playerSelect) {
+      // Keep the class joined, but require a fresh choice on a shared device.
+      classAccess = undefined;
+      playerSelect.value = '';
+      start.disabled = true;
+      playerSelect.focus();
+    } else {
+      start.focus();
+    }
   });
   retry.addEventListener('click', saveFlight);
   next.addEventListener('click', () => responses.length === RARE_AIR_TURNS ? finish() : showTurn());
@@ -501,25 +510,38 @@
       const pilotLabel = document.createElement('label');
       pilotLabel.textContent = 'Your name';
       const select = document.createElement('select');
-      select.required = true; pilotLabel.append(select); pilotLabel.hidden = true;
+      playerSelect = select;
+      select.required = true;
+      select.disabled = true;
+      pilotLabel.append(select);
+      pilotLabel.hidden = true;
       setup.append(codeLabel, join, pilotLabel);
       welcome.insertBefore(setup, byId('crew'));
-      code.addEventListener('input', () => { start.disabled = true; classAccess = undefined; pilotLabel.hidden = true; });
+      code.addEventListener('input', () => {
+        start.disabled = true;
+        classAccess = undefined;
+        select.disabled = true;
+        pilotLabel.hidden = true;
+      });
       select.addEventListener('change', () => {
-        classAccess = {classCode: code.value.trim(), studentId: select.value};
+        classAccess = select.value ? {classCode: code.value.trim(), studentId: select.value} : undefined;
         start.disabled = !select.value;
       });
       function joinClass() {
-        join.disabled = true; start.disabled = true;
+        join.disabled = code.disabled = true;
+        start.disabled = true;
+        classAccess = undefined;
+        select.disabled = true;
         classroom.withSuccessHandler(students => {
-          join.disabled = false;
+          join.disabled = code.disabled = false;
           select.replaceChildren(new Option('Choose your name', ''));
           students.forEach(student => select.add(new Option(student.name, student.id)));
+          select.disabled = false;
           pilotLabel.hidden = false;
           byId('practice-note').textContent = students.length ? '' : 'Your teacher needs to add the class roster.';
           select.focus();
         }).withFailureHandler(() => {
-          join.disabled = false; codeLabel.hidden = join.hidden = false;
+          join.disabled = code.disabled = false; codeLabel.hidden = join.hidden = false;
           byId('practice-note').textContent = 'Could not join. Check the class code with your teacher.';
         }).getClassPilots(code.value.trim());
       }
