@@ -9,6 +9,9 @@ class SignalRun extends RailwayGame {
 
   openRun() {
     const stop = this.routes[this.round];
+    if (!this.crossing) {
+      main.querySelector('.arcade-nav a[href^="#stop/"]').href = `#stop/${stop + 1}`;
+    }
     this.position = 2;
     this.speed = 0;
     this.power = false;
@@ -60,15 +63,26 @@ class SignalRun extends RailwayGame {
       if (!cab.isConnected || this.done) return;
       if (time !== undefined && !document.hidden) this.advance(Math.min((now-time)/1000, .05));
       time = now;
-      if (!this.done) requestAnimationFrame(tick);
+      if (!this.done && (this.power || this.speed > 0)) {
+        requestAnimationFrame(tick);
+      } else {
+        time = undefined;
+        running = false;
+      }
     };
-    requestAnimationFrame(tick);
+    let running = false;
+    this.startMoving = () => {
+      if (running) return;
+      running = true;
+      requestAnimationFrame(tick);
+    };
   }
 
   drive(power) {
     if (this.done || this.power === power) return;
     this.power = power;
     if (power) {
+      this.startMoving();
       this.status.textContent = this.cued && !this.clear ? 'Brake at red.' : (this.crossing ? 'Listen…' : 'Watch the next signal.');
       boardClack();
     } else hiss(.25, .035);
