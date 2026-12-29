@@ -39,3 +39,19 @@ test('pages use the shared controller, accessible forms and local fonts',()=>{
  for(const file of ['index.html','tk-k.html','grades1-2.html','grades3-5.html','careers.html']){const html=fs.readFileSync(path.join(ROOT,file),'utf8');assert.match(html,/career-app\.js/);assert.match(html,/og-preview\.jpg/);assert.doesNotMatch(html,/fonts\.googleapis\.com|fonts\.gstatic\.com|onclick=/);for(const m of html.matchAll(/(?:href|src)=["']([^"']+)["']/g)){if(/^(?:https?:|data:|#)/.test(m[1]))continue;const local=m[1].split(/[?#]/)[0];if(local)assert.ok(fs.existsSync(path.resolve(ROOT,local)),`${file}: ${local}`)}}
  const app=fs.readFileSync(path.join(ROOT,'career-app.js'),'utf8');assert.match(app,/type="radio"/);assert.match(app,/<fieldset/);assert.match(app,/<progress/);assert.match(app,/requireComplete|calculateProfile/);assert.doesNotMatch(app,/innerHTML\s*\+=/);assert.ok(fs.statSync(path.join(ROOT,'og-preview.jpg')).size<500000);
 });
+
+test('grade picker renders all routes without loading profiles or audio controls',()=>{
+ const html=fs.readFileSync(path.join(ROOT,'index.html'),'utf8');
+ const scripts=Array.from(html.matchAll(/<script src="([^"?]+)/g),m=>m[1]);
+ assert.ok(!scripts.includes('career-data.js'));
+ assert.ok(!scripts.includes('../activity-ui.js'));
+ const main={};
+ const page={document:{body:{dataset:{page:'hub'}},getElementById:()=>main}};
+ page.window=page;
+ vm.createContext(page);
+ for(const script of scripts) vm.runInContext(fs.readFileSync(path.join(ROOT,script),'utf8'),page);
+ for(const bank of Object.values(banks)){
+  assert.ok(main.innerHTML.includes('href="'+bank.file+'"'));
+  assert.ok(main.innerHTML.includes(bank.questions.length+' questions'));
+ }
+});
