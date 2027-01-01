@@ -23,7 +23,7 @@ class RidePlayground extends SignalRun {
   finish() {
     this.root.innerHTML = `<div class="arcade-win ride-arrival">
       <h2 tabindex="-1">Crossing clear!</h2>
-      <a class="timetable-games" href="#ride/lunch">Lunch car →</a>
+      <a class="timetable-games" href="#ride/lunch">Lunch Car →</a>
     </div>`;
     this.root.querySelector('h2').focus({preventScroll:true});
   }
@@ -34,8 +34,8 @@ function showFirstRide() {
   const leg = {
     '#ride': {stop:'Classroom', from:'Falcon Central · Platform 01', platform:'01', title:'Classroom control board', Player:FirstRideClassroom, index:0},
     '#ride/playground': {stop:'Playground', from:'Classroom → Playground', platform:'04', title:'Playground crossing', Player:RidePlayground, index:3},
-    '#ride/lunch': {stop:'Lunch car', from:'Playground → Lunch car', platform:'05', title:'Lunch car', Player:RideLunch, index:4},
-    '#ride/transfer': {stop:'Transfer station', from:'Lunch car → Transfer station', platform:'↔', title:'Transfer station', Player:RideTransfer, index:11}
+    '#ride/lunch': {stop:'Lunch Car', from:'Playground → Lunch Car', platform:'05', title:'Lunch Car', Player:RideLunch, index:4},
+    '#ride/transfer': {stop:'Transfer Station', from:'Lunch Car → Transfer Station', platform:'↔', title:'Transfer Station', Player:RideTransfer, index:11}
   }[route];
   main.innerHTML = `<section class="arcade first-ride">
     <div class="arcade-nav"><a href="#destinations">← Departures</a></div>
@@ -57,7 +57,7 @@ function showFirstRide() {
           </div>
         </div>
       </div>
-      <div class="ride-caption"><p role="status">Next stop · ${leg.stop}</p><button type="button" class="secondary ride-skip">Skip ride</button></div>
+      <div class="ride-caption"><p role="status">Next stop · ${leg.stop}</p><button type="button" class="secondary ride-skip">Skip Ride</button></div>
     </div>
   </section>`;
   const stage = main.querySelector('#ride-stage');

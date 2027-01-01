@@ -12,7 +12,7 @@ function home() {
   <section class="school-timetable" id="destinations" aria-labelledby="timetable-title">
     <div class="timetable-heading">
       <h2 id="timetable-title">Departures</h2>
-      <div class="departure-actions"><a class="timetable-games" href="#ride">Ride with the Falcon</a><a class="departure-games" href="#games">Play games</a></div>
+      <div class="departure-actions"><a class="timetable-games" href="#ride">Ride with the Falcon</a><a class="departure-games" href="#games">Play Games</a></div>
     </div>
     <div class="timetable-labels" aria-hidden="true"><span>Platform</span><span>School stop</span></div>
     <ul class="timetable-rows">${stops.map((stop, i) => `<li>
@@ -77,11 +77,11 @@ function stop(i) {
     <div><h3>${labels[category]}</h3><p>${escapeGame(expectation)}</p></div>
   </article>`;
   const behaviors = school.expectations.map(row);
-  main.innerHTML = `<a class="back" href="#destinations">← School stops</a>
+  main.innerHTML = `<a class="back" href="#destinations">← School Stops</a>
     <div class="behavior-header">
       <div><span class="eyebrow">Platform ${String(i+1).padStart(2, '0')}</span>
       <h1 tabindex="-1">${escapeGame(school.name)}</h1></div>
-      <button class="secondary" id="read">Read aloud</button>
+      <button class="secondary" id="read">Read Aloud</button>
     </div>
     <section class="behavior-ticket" aria-labelledby="practice-title">
       <div class="behavior-ticket-content"><h2 id="practice-title">What you’ll practice</h2>
@@ -94,7 +94,7 @@ function stop(i) {
       <h2 id="more-title">More ways to show FALCON</h2>
       <div class="behavior-grid">${behaviors.filter((_, category) => !practiced.has(category)).join('')}</div>
     </section>
-    <div class="stop-nav"><button class="secondary" id="next">Next stop: ${escapeGame(stops[(i+1)%stops.length].name)}</button></div>`;
+    <div class="stop-nav"><button class="secondary" id="next">Next Stop: ${escapeGame(stops[(i+1)%stops.length].name)}</button></div>`;
 
   document.querySelector('#next').onclick = () => board((i+1)%stops.length);
   const read = document.querySelector('#read');
@@ -106,7 +106,7 @@ function stop(i) {
   const reset = () => {
     narration = null;
     stationNarrating = false;
-    read.textContent = 'Read aloud';
+    read.textContent = 'Read Aloud';
   };
   read.onclick = () => {
     if (narration) {
@@ -123,7 +123,7 @@ function stop(i) {
       if (narration === current && read.isConnected) reset();
     };
     stationNarrating = true;
-    read.textContent = 'Stop reading';
+    read.textContent = 'Stop Reading';
     speechSynthesis.speak(current);
   };
 }

@@ -22,7 +22,7 @@ class RideLunch extends CleanupRun {
       <div class="lunch-call"><h2 tabindex="-1">${mode.name}</h2><span aria-label="Task ${this.round+1} of 3">${'■'.repeat(this.round+1)}${'□'.repeat(2-this.round)}</span></div>
       <div class="lunch-counter">
         ${stack
-          ? '<button class="lunch-rack" type="button" data-bin="rack">Tray rack</button>'
+          ? '<button class="lunch-rack" type="button" data-bin="rack">Tray Rack</button>'
           : `<div class="lunch-work ${mode.shape === 'scraper' ? 'lunch-dirty-tray' : 'lunch-spill'}">
             ${[0,1,2].map(i=>`<button class="lunch-patch" type="button" data-patch="${i}" aria-label="${mode.shape === 'scraper' ? 'Scrape scraps' : 'Wipe spill'} ${i+1}"></button>`).join('')}
           </div>`}
@@ -78,7 +78,7 @@ class RideLunch extends CleanupRun {
       railwayStops[4].sound();
       this.root.innerHTML = `<div class="arcade-win ride-arrival">
         <h2 tabindex="-1">Lunch car clean!</h2>
-        <a class="timetable-games" href="#ride/transfer">Transfer station →</a>
+        <a class="timetable-games" href="#ride/transfer">Transfer Station →</a>
       </div>`;
       this.root.querySelector('h2').focus({preventScroll:true});
     });

@@ -50,7 +50,7 @@ class RailwayGame {
             : '<span class="track-water" aria-hidden="true">≈</span>').join('')}</div>
           <span class="track-arrive">Finish ⚑</span>
         </div>` : ''}
-        ${scene.mode === 'order' ? '<button type="button" class="waybill-toggle">Hide &amp; play</button>' : ''}
+        ${scene.mode === 'order' ? '<button type="button" class="waybill-toggle">Hide &amp; Play</button>' : ''}
         <div class="play-targets" ${this.orderOpen ? 'hidden' : ''}>${layout.map(spot => `<button type="button" class="play-target" data-target="${spot.i}">
           <span aria-hidden="true">${spot.icon}</span><strong>${escapeGame(spot.label)}</strong>
         </button>`).join('')}</div>
@@ -58,7 +58,7 @@ class RailwayGame {
     </div>
     <div class="arcade-console play-console">
       <div class="arcade-tools">
-        <div class="railway-audio"><button class="arcade-listen" type="button">Read aloud</button>
+        <div class="railway-audio"><button class="arcade-listen" type="button">Read Aloud</button>
         <button class="arcade-listen railway-sound" type="button" aria-pressed="${stationSound}">Sound</button></div></div>
     </div>`;
     this.root.querySelectorAll('[data-target]').forEach(button => {
@@ -178,7 +178,7 @@ class RailwayGame {
     const targets = this.root.querySelector('.play-targets');
     targets.hidden = this.orderOpen;
     const toggle = this.root.querySelector('.waybill-toggle');
-    toggle.textContent = this.orderOpen ? 'Hide & play' : 'Show directions';
+    toggle.textContent = this.orderOpen ? 'Hide & Play' : 'Show Directions';
     if (!this.orderOpen) targets.querySelector('button:not([aria-disabled="true"])').focus();
   }
 
@@ -294,7 +294,7 @@ class RailwayGame {
     this.root.innerHTML = `<div class="arcade-win"><span aria-hidden="true">✦</span>
       <h2 tabindex="-1">${escapeGame(title)}</h2>
       <p>${passportCount()} of 12 passport stamps</p>
-      <div class="arcade-win-actions"><button class="arcade-listen replay" type="button">Play again</button></div>
+      <div class="arcade-win-actions"><button class="arcade-listen replay" type="button">Play Again</button></div>
     </div>`;
     this.root.querySelector('.replay').onclick = () => this.start();
     this.focus();

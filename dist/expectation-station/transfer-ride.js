@@ -3,7 +3,7 @@
 const transferStops = [
   {name:'Classroom', label:'Follow the teacher’s directions', feedback:'You followed directions.', color:'#558275'},
   {name:'Playground', label:'Freeze at the whistle', feedback:'You froze at the whistle.', color:'#9e6650'},
-  {name:'Lunch car', label:'Stack the clean tray', feedback:'You put the tray away.', color:'#82705e'}
+  {name:'Lunch Car', label:'Stack the clean tray', feedback:'You put the tray away.', color:'#82705e'}
 ];
 
 class RideTransfer extends CleanupRun {
@@ -14,7 +14,7 @@ class RideTransfer extends CleanupRun {
     this.root.innerHTML = `<div class="transfer-pixel">
       <div class="lunch-call">
         <h2 tabindex="-1" aria-describedby="transfer-progress">Choose the stop for this ticket.</h2>
-        <button class="transfer-help" type="button" aria-expanded="false" aria-controls="transfer-guide">How to play</button>
+        <button class="transfer-help" type="button" aria-expanded="false" aria-controls="transfer-guide">How to Play</button>
       </div>
       <div id="transfer-guide" hidden>
         Look at the ticket. Choose the stop where it belongs.

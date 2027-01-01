@@ -86,7 +86,7 @@ function showArcadeGame(index) {
   const stop = stops[index];
   const platform = combined?.schools || (stop ? `Platform ${String(index + 1).padStart(2, '0')} · ${escapeGame(stop.name)}` : 'All school stops');
   main.innerHTML = `<section class="arcade arcade-play">
-    <div class="arcade-nav"><a href="#games">← All games</a>${index < stops.length ? `<a href="#stop/${index + 1}">Read expectations</a>` : ''}</div>
+    <div class="arcade-nav"><a href="#games">← All Games</a>${index < stops.length ? `<a href="#stop/${index + 1}">Read Expectations</a>` : ''}</div>
     <div class="terminal-game-title"><span class="terminal-clock" aria-hidden="true"></span><div>
       <p class="terminal-platform">${platform}</p><h1>${combined?.name || railwayStops[index].name}</h1>
     </div></div>

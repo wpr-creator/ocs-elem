@@ -3,7 +3,7 @@
 const cleanupBins = {
   trash:{label:'Trash',icon:'🗑️'},
   scraps:{label:'Food scraps',icon:'🍎'},
-  stack:{label:'Tray rack',icon:'🍽️'}
+  stack:{label:'Tray Rack',icon:'🍽️'}
 };
 
 class CleanupRun extends RailwayGame {

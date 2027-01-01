@@ -2,7 +2,7 @@
 .arcade {
   --arcade-ink: #1d322d;
   --arcade-stone: #f4e9cd;
-  font-family: 'DM Sans', system-ui, sans-serif;
+  font-family: 'Trebuchet MS',Verdana,sans-serif;
 }
 .arcade {
   --game-accent: #bf9c5e;
@@ -18,7 +18,7 @@
 .arcade-nav a { color: white; display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .arcade-nav a:focus-visible { outline-color: #f2d790; }
 .arcade-nav span { color: #ffecac; font-weight: 700; }
-.arcade h1 { color: white; font: 400 clamp(25px, 5vw, 45px)/1.1 'Terminal Roman', Georgia, serif; margin: 0; text-transform: none; letter-spacing: 0; }
+.arcade h1 { color: white; font: 400 clamp(25px, 5vw, 45px)/1.1 Georgia, serif; margin: 0; text-transform: none; letter-spacing: 0; }
 .arcade-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .arcade-card {
   display: flex; flex-direction: column; gap: 4px; padding: 10px; border: 3px double #a88e5b; border-radius: 16px 16px 4px 4px;
@@ -51,10 +51,10 @@
 }
 .arcade-meter .filled { color: #f2d790; }
 .arcade-console { padding: clamp(12px, 3vw, 24px); }
-.play-instruction h2, .arcade-win h2 { font: 900 clamp(21px, 3vw, 31px)/1.2 'DM Sans', system-ui, sans-serif; color: var(--arcade-ink); margin: 0 0 12px; scroll-margin-top: 12px; text-transform: none; letter-spacing: 0; }
+.play-instruction h2, .arcade-win h2 { font: 900 clamp(21px, 3vw, 31px)/1.2 'Trebuchet MS',Verdana,sans-serif; color: var(--arcade-ink); margin: 0 0 12px; scroll-margin-top: 12px; text-transform: none; letter-spacing: 0; }
 .arcade-tools { display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap; margin-top: 8px; min-height: 44px; }
 .arcade-feedback { color: #245438; font-weight: 800; font-size: 15px; margin: 0; }
-.arcade-listen { color: #25392f; background: #f5ecd5; border: 1px solid #a89465; min-height: 44px; border-radius: 10px; font: 800 14px 'DM Sans', system-ui, sans-serif; padding: 6px 10px; cursor: pointer; }
+.arcade-listen { color: #25392f; background: #f5ecd5; border: 1px solid #a89465; min-height: 44px; border-radius: 10px; font: 800 14px 'Trebuchet MS',Verdana,sans-serif; padding: 6px 10px; cursor: pointer; }
 .arcade-win { text-align: center; padding: 28px 12px; background: #fff7d8; }
 .arcade-win > span { font-size: 64px; display: block; }
 .arcade-win-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
@@ -88,7 +88,7 @@
   background: #f6eed9; color: #29382e; border: 2px solid #a6894e; border-radius: 16px;
   min-width: 0; width: min(33%, 145px); min-height: 75px; display: grid; justify-items: center;
   align-content: center; gap: 3px; padding: 6px 5px; text-align: center;
-  font: 800 clamp(12px, 2vw, 16px)/1.25 'DM Sans', system-ui, sans-serif;
+  font: 800 clamp(12px, 2vw, 16px)/1.25 'Trebuchet MS',Verdana,sans-serif;
   box-shadow: 0 4px 0 #715d36;
 }
 .play-target { cursor: pointer; }
@@ -143,7 +143,7 @@
 .arcade-meter span, .progress-engine {
   position: relative; display: grid; place-items: center; width: 17px; height: 12px;
   border: 1px solid #e7c88c; border-radius: 2px; background: #46594c;
-  font: 800 11px/1 'DM Sans', sans-serif;
+  font: 800 11px/1 'Trebuchet MS',Verdana,sans-serif;
 }
 .arcade-meter span::after, .progress-engine::after {
   content: ''; position: absolute; inset: auto 2px -4px; height: 3px;
@@ -185,7 +185,7 @@
 .play-waybill { width: min(100%, 540px); padding: 10px; border: 3px double #9e8149; border-radius: 6px; color: #25342b; background: #fff0c9; }
 .play-waybill ol { display: flex; justify-content: center; flex-wrap: wrap; gap: 7px 23px; margin: 0; padding-left: 19px; }
 .play-waybill li { padding: 3px; font-size: 14px; font-weight: 800; }
-.waybill-toggle { min-height: 44px; padding: 8px 12px; border: 2px solid #b29556; border-radius: 6px; background: #f2d790; color: #26382f; font: 800 14px 'DM Sans', sans-serif; cursor: pointer; }
+.waybill-toggle { min-height: 44px; padding: 8px 12px; border: 2px solid #b29556; border-radius: 6px; background: #f2d790; color: #26382f; font: 800 14px 'Trebuchet MS',Verdana,sans-serif; cursor: pointer; }
 .loaded-tokens { max-width: 100%; overflow-wrap: anywhere; color: #f2d790; font-size: 14px; }
 .play-target.on-hit { animation: play-success .38s ease-out; }
 @media (prefers-reduced-motion: reduce) { .play-target.on-hit { animation: none; } }
@@ -214,7 +214,7 @@
 /* The classroom is the playfield. Supplies, shelves and the train sit on the rails. */
 .yard-heading,.yard-ticket,.yard-footer { padding: 9px 14px; color: #243a30; }
 .yard-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.yard-heading h2 { margin: 3px 0 0; font: 800 clamp(18px, 3.8vw, 27px)/1.2 'DM Sans', sans-serif; text-transform: none; letter-spacing: 0; }
+.yard-heading h2 { margin: 3px 0 0; font: 800 clamp(18px, 3.8vw, 27px)/1.2 'Trebuchet MS',Verdana,sans-serif; text-transform: none; letter-spacing: 0; }
 .yard-value,.yard-shift { color: #36564a; font-size: 12px; font-weight: 900; white-space: nowrap; }
 .yard-ticket { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; background: #f1e4bf; border-block: 1px solid #a48c5f; font-size: 14px; font-weight: 700; }
 .yard-order { min-height: 44px; background: #fff6de; color: #293f32; border: 1px solid #817146; border-radius: 5px; font: inherit; cursor: pointer; }
@@ -238,7 +238,7 @@
 @media (prefers-reduced-motion: reduce) { .yard-engine { transition: none; } .yard-engine.yard-arrived { animation: none; } }
 .yard-locomotive.heading-right { transform: scaleX(-1); }
 .yard-load:not(:empty) { position: absolute; right: 3%; top: 2%; font-size: .42em; background: #fff1c8; border: 1px solid #83663a; border-radius: 50%; padding: 3px; }
-.yard-dock-label:not(:empty) { position: absolute; bottom: 1px; z-index: 1; color: #263d32; background: #fff4d0; border-radius: 3px; padding: 1px; font: 800 clamp(8px,2.5vw,11px)/1 'DM Sans', sans-serif; text-align: center; pointer-events: none; }
+.yard-dock-label:not(:empty) { position: absolute; bottom: 1px; z-index: 1; color: #263d32; background: #fff4d0; border-radius: 3px; padding: 1px; font: 800 clamp(8px,2.5vw,11px)/1 'Trebuchet MS',Verdana,sans-serif; text-align: center; pointer-events: none; }
 
 .signal-cab { display: grid; align-content: space-between; gap: 20px; min-height: clamp(265px,44vw,390px); padding: 12px; overflow: hidden; background: linear-gradient(#192c2569,#24372e55 43%,#32483c),var(--signal-scene) center/cover,#294537; }
 .signal-cab[data-course="3"] { --signal-scene: url('assets/games/playground.webp'); }
@@ -261,7 +261,7 @@
 .signal-post.cleared i { background: #64dc91; box-shadow: 0 0 10px #64dc91; }
 .signal-finish { position: absolute; right: 0; bottom: 13px; font-size: 31px; color: #fff0ba; text-shadow: 0 1px 2px #2b211b; }
 .signal-controls { display: flex; justify-content: center; gap: 10px; }
-.signal-controls button { min-height: 50px; min-width: min(125px,43%); border-radius: 7px; border: 2px solid #d0ad68; box-shadow: 0 3px 0 #19281e; font: 900 17px 'DM Sans',sans-serif; cursor: pointer; }
+.signal-controls button { min-height: 50px; min-width: min(125px,43%); border-radius: 7px; border: 2px solid #d0ad68; box-shadow: 0 3px 0 #19281e; font: 900 17px 'Trebuchet MS',Verdana,sans-serif; cursor: pointer; }
 .signal-go { color: #203a2b; background: #d5efc4; }
 .signal-brake { color: #54271e; background: #ffddc6; }
 .signal-footer { padding: 6px 12px; display: flex; align-items: center; gap: 8px; justify-content: space-between; font-size: 14px; }
@@ -275,7 +275,7 @@
 @keyframes cleanup-rolling { to { background-position: 58px 0; } }
 .cleanup-depart .cleanup-windows i { background-image: repeating-linear-gradient(125deg,#83aca5 0 22px,#547f6b 22px 35px,#83aca5 35px 58px); }
 .cleanup-bins { display: flex; justify-content: space-evenly; gap: 5px; padding: 8px; background: #c6ad7d; border-bottom: 3px solid #806343; }
-.cleanup-bins button { min-height: 56px; min-width: 70px; padding: 4px; background: #24463a; color: #fff2cd; border: 2px solid #e6c987; border-radius: 7px; cursor: pointer; font: 800 12px 'DM Sans',sans-serif; }
+.cleanup-bins button { min-height: 56px; min-width: 70px; padding: 4px; background: #24463a; color: #fff2cd; border: 2px solid #e6c987; border-radius: 7px; cursor: pointer; font: 800 12px 'Trebuchet MS',Verdana,sans-serif; }
 .cleanup-bins span { display: block; font-size: 23px; }
 .cleanup-floor { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: repeat(3,55px); gap: 4px; padding: 8px; background: repeating-linear-gradient(0deg,#d7bd89 0 28px,#ba9b6d 28px 30px); }
 .cleanup-piece { position: relative; grid-column: var(--col); grid-row: var(--row); place-self: center; z-index: 2; width: 48px; height: 46px; background: #fff1c9; border: 2px solid #8a7044; border-radius: 10px; cursor: grab; font-size: 24px; touch-action: none; }
@@ -286,7 +286,7 @@
 .cleanup-patch:nth-child(3) { transform: translateY(-4px); }
 .cleanup-patch.is-wiped { background: transparent; box-shadow: none; border-color: transparent; cursor: default; }
 .cleanup-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; padding: 7px 10px 4px; font-size: 14px; }
-.cleanup-sponge { position: relative; min-height: 45px; background: #f4d788; border: 2px solid #8c6e41; border-radius: 7px; color: #273a2b; cursor: grab; font: 800 14px 'DM Sans', sans-serif; touch-action: none; }
+.cleanup-sponge { position: relative; min-height: 45px; background: #f4d788; border: 2px solid #8c6e41; border-radius: 7px; color: #273a2b; cursor: grab; font: 800 14px 'Trebuchet MS',Verdana,sans-serif; touch-action: none; }
 .cleanup-piece[aria-pressed="true"],.cleanup-sponge[aria-pressed="true"] { outline: 3px solid #146451; outline-offset: 2px; }
 .cleanup-piece.being-dragged,.cleanup-sponge.being-dragged { z-index: 8; }
 .cleanup-bump { animation: play-success .4s ease-out; }
@@ -297,10 +297,10 @@
   padding: 4px 12px; min-height: 30px; margin: 0; background: #efe6c9; color: #254637;
 }
 
-.dispatch-game { background:#242923;color:#fae9ab;border:4px ridge #ab8a4d;font-family:'DM Sans',sans-serif; }
+.dispatch-game { background:#242923;color:#fae9ab;border:4px ridge #ab8a4d;font-family:'Trebuchet MS',Verdana,sans-serif; }
 .dispatch-call { padding:10px 12px;border-bottom:3px solid #aa8a51;background:#182620;display:flex;justify-content:space-between;align-items:center;gap:8px; }
 .dispatch-call span { white-space:nowrap; color:#f6d98c;font-size:12px;font-weight:900;letter-spacing:.05em; }
-.dispatch-call h2 { margin:4px 0 0;color:#fff2c1;font:800 clamp(17px,3vw,28px)/1.2 'DM Sans',sans-serif;text-transform:none;letter-spacing:0; }
+.dispatch-call h2 { margin:4px 0 0;color:#fff2c1;font:800 clamp(17px,3vw,28px)/1.2 'Trebuchet MS',Verdana,sans-serif;text-transform:none;letter-spacing:0; }
 .dispatch-world { display:grid; grid-template-columns:minmax(0,1fr); position:relative;max-width:750px;margin:auto; }
 .dispatch-world canvas { grid-area:1/1; align-self:center; display:block;width:100%;height:auto;image-rendering:pixelated; }
 .dispatch-destinations {
@@ -310,7 +310,7 @@
   padding-block:max(0px, calc(14.0625% - 22px)) max(0px, calc(15.9375% - 22px));
 }
 .dispatch-destinations button { width:26%; min-width:98px; min-height:44px; }
-.dispatch-game button { border:2px solid #342c1f;border-top-color:#ead193;border-left-color:#ddbd7c;background:#3b513d;color:#fff4ca;font:900 clamp(14px,2vw,17px) 'DM Sans',sans-serif;cursor:pointer; }
+.dispatch-game button { border:2px solid #342c1f;border-top-color:#ead193;border-left-color:#ddbd7c;background:#3b513d;color:#fff4ca;font:900 clamp(14px,2vw,17px) 'Trebuchet MS',Verdana,sans-serif;cursor:pointer; }
 .dispatch-game button:hover,.dispatch-game button[aria-pressed="true"] { background:#f2ca72;color:#2d301e; }
 .dispatch-supplies { grid-area:2/1;margin-top:clamp(-64px, 38px - 14%, 0px);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding:4px 0 8px;background:#1a251f; }
 .dispatch-supplies button { min-height:44px;padding:3px 6px;display:inline-flex;align-items:center;gap:4px; }
